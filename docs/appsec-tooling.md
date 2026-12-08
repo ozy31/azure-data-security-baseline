@@ -40,6 +40,11 @@ this repo) finds insecure infrastructure settings.
   in this repo) always carry the reason next to them.
 - **Tune instead of muting.** A noisy rule is fixed or removed, and custom rules
   have tests (`semgrep test`).
+- **Pin the scanner, not just the action.** The first CI run of this repo used
+  a marketplace Checkov action whose pinned release still shipped Checkov 2.0
+  from 2022, so results differed from the local 3.x run. CI now installs an
+  exact Checkov version and runs gitleaks from a pinned image, so local and CI
+  results match and upgrades are deliberate.
 - **Measure.** False-positive rate and mean time to remediate (MTTR) per
   severity show whether the tools help or just add noise.
 
