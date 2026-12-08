@@ -1,0 +1,62 @@
+# Controls map
+
+The baseline follows four steps: **Classify, Encrypt, Restrict, Monitor**.
+Each control below lists where it is implemented (module), where it is
+enforced (policy) and where it is checked before merge (CI).
+
+## Classify
+
+| Control | Where | Notes |
+|---|---|---|
+| Know which stores hold personal or card data | Tags + Microsoft Purview scans (outside this repo) | Classification decides which stores need CMK and immutability. This repo assumes the data is sensitive. |
+
+## Encrypt
+
+| Control | Module | Policy | CI |
+|---|---|---|---|
+| TLS 1.2+ for storage | `storage`: `min_tls_version = "TLS1_2"`, HTTPS only | `storage-min-tls-12` | Checkov |
+| TLS 1.2+ and secure transport for PostgreSQL | `postgres`: `require_secure_transport`, `ssl_min_protocol_version` | – | – |
+| Customer-managed key (CMK) for storage | `storage`: `customer_managed_key` with a versionless key ID | `storage-cmk-required` | Checkov |
+| CMK for PostgreSQL | `postgres`: `customer_managed_key` (only possible at creation) | – | Checkov |
+| Double encryption for storage | `storage`: `infrastructure_encryption_enabled` | – | Checkov |
+| HSM-backed keys with automatic rotation | `key-vault`: premium SKU, `RSA-HSM` 3072, `rotation_policy` | – | Checkov (skip with reason, see below) |
+
+## Restrict
+
+| Control | Module | Policy | CI |
+|---|---|---|---|
+| No public endpoint on Key Vault | `key-vault`: `public_network_access_enabled = false` + private endpoint | `keyvault-public-network-disabled` | Checkov |
+| No public endpoint on storage | `storage`: public access off, network rules `Deny`, private endpoint | `storage-public-network-disabled` | Checkov |
+| No public endpoint on PostgreSQL | `postgres`: private access (delegated subnet) | `postgres-flex-public-network-disabled` | Checkov |
+| No shared keys on storage | `storage`: `shared_access_key_enabled = false`, OAuth default | `storage-shared-key-disabled` | Checkov |
+| No passwords on PostgreSQL | `postgres`: Entra ID auth only, Entra group as admin | `postgres-flex-password-auth-disabled` | – |
+| Key Vault RBAC, least privilege | `key-vault`: RBAC model; deployer gets Crypto Officer on this vault only; each data service gets its own identity with Crypto Service Encryption User | – | – |
+| NSGs on data subnets | `examples/complete` | – | Checkov |
+
+## Recover
+
+| Control | Module | Notes |
+|---|---|---|
+| Keys cannot be purged | `key-vault`: purge protection, 90-day soft delete, `prevent_destroy` | Policy: `keyvault-purge-protection` |
+| Blob versioning + soft delete | `storage` | 30 days by default |
+| Immutable storage (WORM) | `storage`: `immutability_days` | Starts `Unlocked`; lock after review |
+| PITR + zone-redundant HA for PostgreSQL | `postgres`: 35-day retention, `ZoneRedundant` HA | Geo backup is opt-in, see trade-offs |
+| No accidental destroy | `prevent_destroy` on vault, keys, storage, PostgreSQL | |
+
+## Monitor
+
+| Control | Module |
+|---|---|
+| Key Vault audit logs (every key use) | `key-vault`: diagnostic setting, `audit` category group |
+| Blob audit logs | `storage`: diagnostic setting on `blobServices/default` |
+| pgaudit (write, ddl, role) + connections | `postgres`: server parameters + diagnostic setting |
+| Compliance view | `policy`: initiative assignment (Audit first) |
+
+## Checkov skips, each with a reason
+
+| Check | Why it is skipped |
+|---|---|
+| CKV_AZURE_40 key expiration date | Expiry is set through `rotation_policy.expire_after`. A fixed `expiration_date` would stop automatic rotation. |
+| CKV_AZURE_136 PostgreSQL geo backup | Geo backup with CMK needs a second key and identity in the paired region. It is opt-in through `geo_backup_key_id`. |
+| CKV2_AZURE_57 PostgreSQL private endpoint | The server uses private access (VNet integration). It has no public endpoint at all. |
+| CKV_AZURE_33 storage queue logging | Blob-only account; the queue service is not used. |
