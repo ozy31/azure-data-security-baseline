@@ -1,0 +1,25 @@
+{
+  "displayName": "Key vaults must have purge protection enabled",
+  "description": "Without it a deleted CMK can be purged, making encrypted data unrecoverable.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.KeyVault/vaults" },
+        { "anyOf": [
+          { "field": "Microsoft.KeyVault/vaults/enablePurgeProtection", "exists": "false" },
+          { "field": "Microsoft.KeyVault/vaults/enablePurgeProtection", "notEquals": "true" }
+        ] }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "displayName": "PostgreSQL flexible servers must disable public network access",
+  "description": "Servers must use private access (VNet integration) or private endpoints.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.DBforPostgreSQL/flexibleServers" },
+        { "field": "Microsoft.DBforPostgreSQL/flexibleServers/network.publicNetworkAccess", "notEquals": "Disabled" }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}

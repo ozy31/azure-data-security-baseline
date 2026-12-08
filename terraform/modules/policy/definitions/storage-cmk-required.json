@@ -1,0 +1,22 @@
+{
+  "displayName": "Storage accounts should use customer-managed keys",
+  "description": "Audits accounts still encrypted with Microsoft-managed keys.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+        { "field": "Microsoft.Storage/storageAccounts/encryption.keySource", "notEquals": "Microsoft.Keyvault" }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}

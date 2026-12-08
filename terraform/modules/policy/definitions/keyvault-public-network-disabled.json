@@ -1,0 +1,22 @@
+{
+  "displayName": "Key vaults must disable public network access",
+  "description": "Vault data plane only through private endpoints.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.KeyVault/vaults" },
+        { "field": "Microsoft.KeyVault/vaults/publicNetworkAccess", "notEquals": "Disabled" }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "displayName": "Storage accounts must disable shared key access",
+  "description": "Forces Entra ID + RBAC for data access. Account keys are long-lived secrets with full access.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+        { "anyOf": [
+          { "field": "Microsoft.Storage/storageAccounts/allowSharedKeyAccess", "exists": "false" },
+          { "field": "Microsoft.Storage/storageAccounts/allowSharedKeyAccess", "notEquals": "false" }
+        ] }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}

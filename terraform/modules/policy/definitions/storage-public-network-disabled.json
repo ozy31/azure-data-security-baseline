@@ -1,0 +1,22 @@
+{
+  "displayName": "Storage accounts must disable public network access",
+  "description": "Data is reachable only through private endpoints.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+        { "field": "Microsoft.Storage/storageAccounts/publicNetworkAccess", "notEquals": "Disabled" }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}

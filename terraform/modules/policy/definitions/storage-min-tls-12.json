@@ -1,0 +1,22 @@
+{
+  "displayName": "Storage accounts must require TLS 1.2 or higher",
+  "description": "Blocks TLS 1.0/1.1 clients.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+        { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notIn": ["TLS1_2", "TLS1_3"] }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}
