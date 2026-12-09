@@ -16,6 +16,7 @@ enforced (policy) and where it is checked before merge (CI).
 |---|---|---|---|
 | TLS 1.2+ for storage | `storage`: `min_tls_version = "TLS1_2"`, HTTPS only | `storage-min-tls-12` | Checkov |
 | TLS 1.2+ for Azure SQL | `sql`: `minimum_tls_version = "1.2"` | `sql-min-tls-12` | Checkov |
+| CMK + double encryption for Event Hubs | `event-hubs`: Premium, `customer_managed_key` with infrastructure encryption | – | – |
 | TLS 1.2+ and secure transport for PostgreSQL | `postgres`: `require_secure_transport`, `ssl_min_protocol_version` | – | – |
 | Customer-managed key (CMK) for storage | `storage`: `customer_managed_key` with a versionless key ID | `storage-cmk-required` | Checkov |
 | TDE with CMK for Azure SQL | `sql`: `transparent_data_encryption_key_vault_key_id` (versionless) | – | Checkov |
@@ -36,6 +37,9 @@ enforced (policy) and where it is checked before merge (CI).
 | Folder-level access inside a zone | `data-lake`: POSIX ACLs (access + default entries) on `folders` | – | – |
 | No public endpoint on Azure SQL | `sql`: public access off, private endpoint, outbound restriction | `sql-public-network-disabled` | Checkov |
 | No SQL logins on Azure SQL | `sql`: `azuread_authentication_only = true`, Entra group as admin | `sql-entra-only-auth` | Checkov |
+| No SAS keys on Event Hubs (Kafka) | `event-hubs`: `local_authentication_enabled = false`; Kafka clients use SASL OAUTHBEARER with managed identities | – | – |
+| Topic-level access on Event Hubs | `event-hubs`: Data Sender / Data Receiver scoped to one event hub | – | – |
+| No public endpoint on Event Hubs | `event-hubs`: public access off, network rules `Deny`, private endpoint | – | – |
 | No passwords on PostgreSQL | `postgres`: Entra ID auth only, Entra group as admin | `postgres-flex-password-auth-disabled` | – |
 | Key Vault RBAC, least privilege | `key-vault`: RBAC model; deployer gets Crypto Officer on this vault only; each data service gets its own identity with Crypto Service Encryption User | – | – |
 | NSGs on data subnets | `examples/complete` | – | Checkov |
