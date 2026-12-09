@@ -145,3 +145,16 @@ an attacker with admin rights can be proven. It cannot be turned off, it
 adds history tables (storage) and a small write cost. It is opt-in per
 database (`ledger_enabled`) for tables that need non-repudiation, such as
 payments or audit trails.
+
+## Databricks: where the data lives
+
+| | DBFS root | ADLS Gen2 through Unity Catalog (chosen) |
+|---|---|---|
+| Who owns the storage | Databricks-managed resource group | Us, with the `storage` module controls |
+| Access control | Workspace-wide | Unity Catalog grants, row filters, column masks |
+| Encryption | Double encryption; CMK is an extra setting | CMK from our Key Vault |
+| Lineage and audit | Limited | Unity Catalog lineage + storage audit logs |
+
+The DBFS root is treated as scratch space. Tables are external or managed
+tables on our own lake containers, reached through the Access Connector's
+managed identity.

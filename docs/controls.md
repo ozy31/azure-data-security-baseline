@@ -40,6 +40,8 @@ enforced (policy) and where it is checked before merge (CI).
 | No SAS keys on Event Hubs (Kafka) | `event-hubs`: `local_authentication_enabled = false`; Kafka clients use SASL OAUTHBEARER with managed identities | `eventhub-local-auth-disabled` | – |
 | Topic-level access on Event Hubs | `event-hubs`: Data Sender / Data Receiver scoped to one event hub | – | – |
 | No public endpoint on Event Hubs | `event-hubs`: public access off, network rules `Deny`, private endpoint | `eventhub-public-network-disabled` | – |
+| Databricks without public surface | `databricks`: VNet injection, no public IP (Secure Cluster Connectivity), front-end private endpoint, public access off | – | Checkov |
+| No storage keys in notebooks | `databricks`: Access Connector (managed identity) with Data Contributor on lake containers only | – | – |
 | No passwords on PostgreSQL | `postgres`: Entra ID auth only, Entra group as admin | `postgres-flex-password-auth-disabled` | – |
 | Key Vault RBAC, least privilege | `key-vault`: RBAC model; deployer gets Crypto Officer on this vault only; each data service gets its own identity with Crypto Service Encryption User | – | – |
 | NSGs on data subnets | `examples/complete` | – | Checkov |
@@ -74,4 +76,5 @@ enforced (policy) and where it is checked before merge (CI).
 | CKV_AZURE_33 storage queue logging | Blob-only account; the queue service is not used. |
 | CKV_AZURE_224 SQL ledger | Ledger cannot be turned off and costs storage and write time. Opt-in per database with `ledger_enabled`. |
 | CKV_AZURE_26 SQL alert emails | Alerts go through Defender for Cloud security contacts and Log Analytics, not per-server email lists. |
+| CKV2_AZURE_48 Databricks DBFS root CMK | Business data is stored in our ADLS Gen2 account (CMK) through Unity Catalog; the DBFS root should hold no data and has double encryption. |
 | CKV2_AZURE_21 blob read logging (per container) | Blob audit logs are enabled once per account in the `storage` module; Checkov looks for them on each container. |
