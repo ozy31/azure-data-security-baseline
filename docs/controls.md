@@ -8,7 +8,7 @@ enforced (policy) and where it is checked before merge (CI).
 
 | Control | Where | Notes |
 |---|---|---|
-| Know which stores hold personal or card data | Tags + Microsoft Purview scans (outside this repo) | Classification decides which stores need CMK and immutability. This repo assumes the data is sensitive. |
+| Know which stores hold personal or card data | Tags + Microsoft Purview scans (outside this repo); `defender` turns on sensitive data discovery for storage | Classification decides which stores need CMK and immutability. This repo assumes the data is sensitive. |
 
 ## Encrypt
 
@@ -64,6 +64,7 @@ enforced (policy) and where it is checked before merge (CI).
 | Blob audit logs | `storage`: diagnostic setting on `blobServices/default` |
 | Azure SQL auditing + Defender alerts | `sql`: server auditing to Log Analytics, security alert policy |
 | pgaudit (write, ddl, role) + connections | `postgres`: server parameters + diagnostic setting |
+| Threat detection on data services | `defender`: Defender for Storage (malware scanning, sensitive data discovery), SQL, open-source databases, Key Vault, CSPM |
 | Compliance view | `policy`: initiative assignment (Audit first) |
 
 ## Checkov skips, each with a reason
@@ -77,4 +78,5 @@ enforced (policy) and where it is checked before merge (CI).
 | CKV_AZURE_224 SQL ledger | Ledger cannot be turned off and costs storage and write time. Opt-in per database with `ledger_enabled`. |
 | CKV_AZURE_26 SQL alert emails | Alerts go through Defender for Cloud security contacts and Log Analytics, not per-server email lists. |
 | CKV2_AZURE_48 Databricks DBFS root CMK | Business data is stored in our ADLS Gen2 account (CMK) through Unity Catalog; the DBFS root should hold no data and has double encryption. |
+| CKV_AZURE_20 security contact phone | Alerts go to a shared mailbox and Sentinel; the on-call rota lives in the paging tool. |
 | CKV2_AZURE_21 blob read logging (per container) | Blob audit logs are enabled once per account in the `storage` module; Checkov looks for them on each container. |
