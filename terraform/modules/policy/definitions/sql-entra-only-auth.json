@@ -1,0 +1,25 @@
+{
+  "displayName": "Azure SQL servers must use Entra ID authentication only",
+  "description": "No SQL logins: identities come from Entra ID, with MFA, PIM and central offboarding. No passwords to leak or rotate.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.Sql/servers" },
+        { "anyOf": [
+          { "field": "Microsoft.Sql/servers/administrators.azureADOnlyAuthentication", "exists": "false" },
+          { "field": "Microsoft.Sql/servers/administrators.azureADOnlyAuthentication", "notEquals": "true" }
+        ] }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}

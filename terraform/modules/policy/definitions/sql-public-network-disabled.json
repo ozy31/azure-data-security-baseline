@@ -1,0 +1,22 @@
+{
+  "displayName": "Azure SQL servers must disable public network access",
+  "description": "Forces private endpoints. A public endpoint plus a firewall rule is one misconfiguration away from the internet.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.Sql/servers" },
+        { "field": "Microsoft.Sql/servers/publicNetworkAccess", "notEquals": "Disabled" }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}
