@@ -1,4 +1,4 @@
-DIRS := terraform/modules/key-vault terraform/modules/storage terraform/modules/postgres terraform/modules/policy terraform/examples/complete
+DIRS := terraform/modules/key-vault terraform/modules/storage terraform/modules/postgres terraform/modules/policy terraform/modules/data-lake terraform/examples/complete
 
 .PHONY: all fmt validate lint scan aliases
 

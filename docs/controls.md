@@ -29,6 +29,8 @@ enforced (policy) and where it is checked before merge (CI).
 | No public endpoint on storage | `storage`: public access off, network rules `Deny`, private endpoint | `storage-public-network-disabled` | Checkov |
 | No public endpoint on PostgreSQL | `postgres`: private access (delegated subnet) | `postgres-flex-public-network-disabled` | Checkov |
 | No shared keys on storage | `storage`: `shared_access_key_enabled = false`, OAuth default | `storage-shared-key-disabled` | Checkov |
+| No local users (SFTP) on storage | `storage`: `local_user_enabled = false` | – | Checkov |
+| Lake access per zone, groups only | `data-lake`: Reader / Contributor at container scope for Entra groups | – | – |
 | No passwords on PostgreSQL | `postgres`: Entra ID auth only, Entra group as admin | `postgres-flex-password-auth-disabled` | – |
 | Key Vault RBAC, least privilege | `key-vault`: RBAC model; deployer gets Crypto Officer on this vault only; each data service gets its own identity with Crypto Service Encryption User | – | – |
 | NSGs on data subnets | `examples/complete` | – | Checkov |
@@ -60,3 +62,4 @@ enforced (policy) and where it is checked before merge (CI).
 | CKV_AZURE_136 PostgreSQL geo backup | Geo backup with CMK needs a second key and identity in the paired region. It is opt-in through `geo_backup_key_id`. |
 | CKV2_AZURE_57 PostgreSQL private endpoint | The server uses private access (VNet integration). It has no public endpoint at all. |
 | CKV_AZURE_33 storage queue logging | Blob-only account; the queue service is not used. |
+| CKV2_AZURE_21 blob read logging (per container) | Blob audit logs are enabled once per account in the `storage` module; Checkov looks for them on each container. |
