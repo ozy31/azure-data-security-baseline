@@ -32,3 +32,14 @@ variable "storage_account_name" {
   description = "Used only to build abfss:// paths in the outputs."
   type        = string
 }
+
+variable "folders" {
+  description = "Folders with their own ACLs, e.g. { finance = { zone = \"curated\", path = \"finance\", read_group_ids = [...] } }. Needs data-plane access from the runner."
+  type = map(object({
+    zone            = string
+    path            = string
+    read_group_ids  = optional(list(string), [])
+    write_group_ids = optional(list(string), [])
+  }))
+  default = {}
+}

@@ -31,6 +31,7 @@ enforced (policy) and where it is checked before merge (CI).
 | No shared keys on storage | `storage`: `shared_access_key_enabled = false`, OAuth default | `storage-shared-key-disabled` | Checkov |
 | No local users (SFTP) on storage | `storage`: `local_user_enabled = false` | – | Checkov |
 | Lake access per zone, groups only | `data-lake`: Reader / Contributor at container scope for Entra groups | – | – |
+| Folder-level access inside a zone | `data-lake`: POSIX ACLs (access + default entries) on `folders` | – | – |
 | No passwords on PostgreSQL | `postgres`: Entra ID auth only, Entra group as admin | `postgres-flex-password-auth-disabled` | – |
 | Key Vault RBAC, least privilege | `key-vault`: RBAC model; deployer gets Crypto Officer on this vault only; each data service gets its own identity with Crypto Service Encryption User | – | – |
 | NSGs on data subnets | `examples/complete` | – | Checkov |
