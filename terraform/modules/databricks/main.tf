@@ -99,6 +99,10 @@ resource "azurerm_databricks_workspace" "this" {
   }
 
   tags = var.tags
+
+  lifecycle {
+    prevent_destroy = true # notebooks, jobs and workspace config live here
+  }
 }
 
 # Front-end private endpoint: users and CI reach the UI and REST API privately.

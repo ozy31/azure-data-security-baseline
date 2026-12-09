@@ -54,7 +54,7 @@ enforced (policy) and where it is checked before merge (CI).
 | Blob versioning + soft delete | `storage` | 30 days by default |
 | Immutable storage (WORM) | `storage`: `immutability_days` | Starts `Unlocked`; lock after review |
 | PITR + zone-redundant HA for PostgreSQL | `postgres`: 35-day retention, `ZoneRedundant` HA | Geo backup is opt-in, see trade-offs |
-| No accidental destroy | `prevent_destroy` on vault, keys, storage, PostgreSQL | |
+| No accidental destroy | `prevent_destroy` on vault, keys, storage, lake containers, PostgreSQL, Azure SQL, Event Hubs, Databricks | tflint `azurerm_resources_missing_prevent_destroy` |
 
 ## Monitor
 

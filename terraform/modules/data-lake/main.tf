@@ -33,6 +33,10 @@ resource "azurerm_storage_container" "zone" {
     zone           = each.key
     classification = each.value.classification
   }
+
+  lifecycle {
+    prevent_destroy = true # removing a zone from var.zones must not delete its data
+  }
 }
 
 resource "azurerm_role_assignment" "zone" {
