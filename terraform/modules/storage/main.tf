@@ -7,6 +7,11 @@
 #              disabled, no anonymous blob access, private endpoint
 #   Recover  - blob versioning, soft delete, optional immutability (WORM)
 #   Monitor  - blob audit logs to Log Analytics
+#
+# hns_enabled = true turns the account into ADLS Gen2 (hierarchical namespace)
+# for lakehouse workloads. ADLS Gen2 needs a second private endpoint for the
+# dfs sub-resource, and blob versioning / account-level WORM are not used there
+# (see docs/tradeoffs.md#adls-gen2-hierarchical-namespace).
 
 resource "azurerm_user_assigned_identity" "cmk" {
   name                = "${var.name}-cmk-id"
@@ -30,6 +35,7 @@ resource "azurerm_storage_account" "this" {
   account_kind             = "StorageV2"
   account_tier             = "Standard"
   account_replication_type = var.replication_type
+  is_hns_enabled           = var.hns_enabled
 
   # Encrypt
   min_tls_version                   = "TLS1_2"
@@ -60,8 +66,10 @@ resource "azurerm_storage_account" "this" {
 
   # Recover
   blob_properties {
-    versioning_enabled  = true
-    change_feed_enabled = true
+    # Versioning and change feed are flat-namespace features; on ADLS Gen2
+    # recovery relies on soft delete plus table-format time travel (Delta).
+    versioning_enabled  = !var.hns_enabled
+    change_feed_enabled = !var.hns_enabled
 
     delete_retention_policy {
       days = var.soft_delete_days
@@ -85,6 +93,16 @@ resource "azurerm_storage_account" "this" {
 
   lifecycle {
     prevent_destroy = true
+
+    precondition {
+      condition     = !(var.hns_enabled && var.immutability_days != null)
+      error_message = "Account-level WORM needs blob versioning, which is off on ADLS Gen2. Use container-level immutability instead."
+    }
+
+    precondition {
+      condition     = !var.hns_enabled || var.private_dns_zone_id_dfs != null
+      error_message = "ADLS Gen2 needs private_dns_zone_id_dfs (privatelink.dfs.core.windows.net) for the dfs private endpoint."
+    }
   }
 
   depends_on = [azurerm_role_assignment.cmk_crypto_user]
@@ -106,6 +124,32 @@ resource "azurerm_private_endpoint" "blob" {
   private_dns_zone_group {
     name                 = "default"
     private_dns_zone_ids = [var.private_dns_zone_id] # privatelink.blob.core.windows.net
+  }
+
+  tags = var.tags
+}
+
+# ADLS Gen2 clients (Spark, Databricks, Synapse) talk to the dfs endpoint.
+# Without this second private endpoint they would resolve the public dfs
+# address and fail, because public network access is disabled.
+resource "azurerm_private_endpoint" "dfs" {
+  count = var.hns_enabled ? 1 : 0
+
+  name                = "${var.name}-dfs-pe"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+  subnet_id           = var.private_endpoint_subnet_id
+
+  private_service_connection {
+    name                           = "${var.name}-dfs-psc"
+    private_connection_resource_id = azurerm_storage_account.this.id
+    subresource_names              = ["dfs"]
+    is_manual_connection           = false
+  }
+
+  private_dns_zone_group {
+    name                 = "default"
+    private_dns_zone_ids = [var.private_dns_zone_id_dfs] # privatelink.dfs.core.windows.net
   }
 
   tags = var.tags

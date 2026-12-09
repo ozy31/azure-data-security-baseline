@@ -121,3 +121,19 @@ Checkov runs on the pull request, so developers see the problem in minutes and
 nothing reaches Azure. Policy runs at the Azure Resource Manager (ARM) layer, so
 it also catches the portal, scripts and other pipelines. Both are needed: Checkov
 for fast feedback, Policy as the guardrail that cannot be skipped.
+
+## ADLS Gen2 (hierarchical namespace)
+
+| | Flat namespace (blob) | ADLS Gen2 (`hns_enabled = true`) |
+|---|---|---|
+| Access control | RBAC at account / container | RBAC at container **plus** POSIX ACLs per folder and file |
+| Renames and directory moves | Copy + delete, slow | Atomic, needed by Spark and Delta commits |
+| Blob versioning, change feed | Yes | Not used by this module |
+| Account-level WORM | Yes | No; use container-level immutability |
+| Private endpoints | `blob` | `blob` **and** `dfs` |
+
+ADLS Gen2 is the right choice for a lakehouse because table formats such as
+Delta Lake depend on fast, atomic renames, and folder-level ACLs let one
+container hold zones with different readers. The cost is weaker built-in
+recovery: soft delete plus Delta time travel replace blob versioning, and
+immutability moves to the container level.

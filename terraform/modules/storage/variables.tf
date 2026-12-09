@@ -41,6 +41,18 @@ variable "private_dns_zone_id" {
   type        = string
 }
 
+variable "hns_enabled" {
+  description = "Enable the hierarchical namespace (ADLS Gen2) for lakehouse workloads."
+  type        = bool
+  default     = false
+}
+
+variable "private_dns_zone_id_dfs" {
+  description = "ID of the privatelink.dfs.core.windows.net zone. Required when hns_enabled is true."
+  type        = string
+  default     = null
+}
+
 variable "log_analytics_workspace_id" {
   type = string
 }
