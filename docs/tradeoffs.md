@@ -137,3 +137,11 @@ Delta Lake depend on fast, atomic renames, and folder-level ACLs let one
 container hold zones with different readers. The cost is weaker built-in
 recovery: soft delete plus Delta time travel replace blob versioning, and
 immutability moves to the container level.
+
+## Azure SQL ledger tables
+
+Ledger keeps a cryptographic digest of every change, so tampering by a DBA or
+an attacker with admin rights can be proven. It cannot be turned off, it
+adds history tables (storage) and a small write cost. It is opt-in per
+database (`ledger_enabled`) for tables that need non-repudiation, such as
+payments or audit trails.

@@ -17,6 +17,7 @@ enforced (policy) and where it is checked before merge (CI).
 | TLS 1.2+ for storage | `storage`: `min_tls_version = "TLS1_2"`, HTTPS only | `storage-min-tls-12` | Checkov |
 | TLS 1.2+ and secure transport for PostgreSQL | `postgres`: `require_secure_transport`, `ssl_min_protocol_version` | – | – |
 | Customer-managed key (CMK) for storage | `storage`: `customer_managed_key` with a versionless key ID | `storage-cmk-required` | Checkov |
+| TDE with CMK for Azure SQL | `sql`: `transparent_data_encryption_key_vault_key_id` (versionless) | – | Checkov |
 | CMK for PostgreSQL | `postgres`: `customer_managed_key` (only possible at creation) | – | Checkov |
 | Double encryption for storage | `storage`: `infrastructure_encryption_enabled` | – | Checkov |
 | HSM-backed keys with automatic rotation | `key-vault`: premium SKU, `RSA-HSM` 3072, `rotation_policy` | – | Checkov (skip with reason, see below) |
@@ -32,6 +33,8 @@ enforced (policy) and where it is checked before merge (CI).
 | No local users (SFTP) on storage | `storage`: `local_user_enabled = false` | – | Checkov |
 | Lake access per zone, groups only | `data-lake`: Reader / Contributor at container scope for Entra groups | – | – |
 | Folder-level access inside a zone | `data-lake`: POSIX ACLs (access + default entries) on `folders` | – | – |
+| No public endpoint on Azure SQL | `sql`: public access off, private endpoint, outbound restriction | – | Checkov |
+| No SQL logins on Azure SQL | `sql`: `azuread_authentication_only = true`, Entra group as admin | – | Checkov |
 | No passwords on PostgreSQL | `postgres`: Entra ID auth only, Entra group as admin | `postgres-flex-password-auth-disabled` | – |
 | Key Vault RBAC, least privilege | `key-vault`: RBAC model; deployer gets Crypto Officer on this vault only; each data service gets its own identity with Crypto Service Encryption User | – | – |
 | NSGs on data subnets | `examples/complete` | – | Checkov |
@@ -52,6 +55,7 @@ enforced (policy) and where it is checked before merge (CI).
 |---|---|
 | Key Vault audit logs (every key use) | `key-vault`: diagnostic setting, `audit` category group |
 | Blob audit logs | `storage`: diagnostic setting on `blobServices/default` |
+| Azure SQL auditing + Defender alerts | `sql`: server auditing to Log Analytics, security alert policy |
 | pgaudit (write, ddl, role) + connections | `postgres`: server parameters + diagnostic setting |
 | Compliance view | `policy`: initiative assignment (Audit first) |
 
@@ -63,4 +67,6 @@ enforced (policy) and where it is checked before merge (CI).
 | CKV_AZURE_136 PostgreSQL geo backup | Geo backup with CMK needs a second key and identity in the paired region. It is opt-in through `geo_backup_key_id`. |
 | CKV2_AZURE_57 PostgreSQL private endpoint | The server uses private access (VNet integration). It has no public endpoint at all. |
 | CKV_AZURE_33 storage queue logging | Blob-only account; the queue service is not used. |
+| CKV_AZURE_224 SQL ledger | Ledger cannot be turned off and costs storage and write time. Opt-in per database with `ledger_enabled`. |
+| CKV_AZURE_26 SQL alert emails | Alerts go through Defender for Cloud security contacts and Log Analytics, not per-server email lists. |
 | CKV2_AZURE_21 blob read logging (per container) | Blob audit logs are enabled once per account in the `storage` module; Checkov looks for them on each container. |
