@@ -1,0 +1,22 @@
+{
+  "displayName": "Databricks workspaces must use the Premium SKU",
+  "description": "Unity Catalog, audit logs and private link need Premium.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.Databricks/workspaces" },
+        { "field": "Microsoft.Databricks/workspaces/sku.name", "notEquals": "premium" }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}

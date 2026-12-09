@@ -40,7 +40,7 @@ enforced (policy) and where it is checked before merge (CI).
 | No SAS keys on Event Hubs (Kafka) | `event-hubs`: `local_authentication_enabled = false`; Kafka clients use SASL OAUTHBEARER with managed identities | `eventhub-local-auth-disabled` | – |
 | Topic-level access on Event Hubs | `event-hubs`: Data Sender / Data Receiver scoped to one event hub | – | – |
 | No public endpoint on Event Hubs | `event-hubs`: public access off, network rules `Deny`, private endpoint | `eventhub-public-network-disabled` | – |
-| Databricks without public surface | `databricks`: VNet injection, no public IP (Secure Cluster Connectivity), front-end private endpoint, public access off | – | Checkov |
+| Databricks without public surface | `databricks`: VNet injection, no public IP (Secure Cluster Connectivity), front-end private endpoint, public access off | `databricks-no-public-ip`, `databricks-public-network-disabled`, `databricks-premium-sku` | Checkov |
 | No storage keys in notebooks | `databricks`: Access Connector (managed identity) with Data Contributor on lake containers only | – | – |
 | No passwords on PostgreSQL | `postgres`: Entra ID auth only, Entra group as admin | `postgres-flex-password-auth-disabled` | – |
 | Key Vault RBAC, least privilege | `key-vault`: RBAC model; deployer gets Crypto Officer on this vault only; each data service gets its own identity with Crypto Service Encryption User | – | – |

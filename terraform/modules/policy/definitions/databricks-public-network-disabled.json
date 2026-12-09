@@ -1,0 +1,22 @@
+{
+  "displayName": "Databricks workspaces must disable public network access",
+  "description": "The UI and REST API are reached through a private endpoint only.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.Databricks/workspaces" },
+        { "field": "Microsoft.Databricks/workspaces/publicNetworkAccess", "notEquals": "Disabled" }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}

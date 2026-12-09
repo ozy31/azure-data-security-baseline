@@ -1,0 +1,22 @@
+{
+  "displayName": "Databricks workspaces must use Secure Cluster Connectivity (no public IP)",
+  "description": "Cluster nodes get no public IP addresses; they reach the control plane through an outbound relay.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.Databricks/workspaces" },
+        { "field": "Microsoft.Databricks/workspaces/parameters.enableNoPublicIp.value", "notEquals": true }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}
