@@ -65,6 +65,7 @@ enforced (policy) and where it is checked before merge (CI).
 | Azure SQL auditing + Defender alerts | `sql`: server auditing to Log Analytics, security alert policy |
 | pgaudit (write, ddl, role) + connections | `postgres`: server parameters + diagnostic setting |
 | Threat detection on data services | `defender`: Defender for Storage (malware scanning, sensitive data discovery), SQL, open-source databases, Key Vault, CSPM |
+| Alerts on the audit logs | `alerts`: key delete/purge, Key Vault and storage 403 spikes, mass blob reads by one identity, SQL failed logins |
 | Compliance view | `policy`: initiative assignment (Audit first) |
 
 ## Checkov skips, each with a reason

@@ -1,0 +1,113 @@
+# Detection rules on the audit logs the other modules send to Log Analytics.
+#
+# Logs nobody reads are not a control. Each rule below answers one question
+# a data security team asks, and pages through one action group.
+
+resource "azurerm_monitor_action_group" "security" {
+  name                = "ag-${var.prefix}-data-security"
+  resource_group_name = var.resource_group_name
+  short_name          = "datasec"
+
+  email_receiver {
+    name                    = "security-team"
+    email_address           = var.alert_email
+    use_common_alert_schema = true
+  }
+
+  tags = var.tags
+}
+
+locals {
+  rules = {
+    # Deleting or purging a CMK makes every dataset encrypted with it unreadable.
+    "kv-key-delete" = {
+      description = "A key or the vault was deleted, or a purge was attempted."
+      severity    = 0
+      threshold   = 0
+      query       = <<-KQL
+        AzureDiagnostics
+        | where ResourceProvider == "MICROSOFT.KEYVAULT"
+        | where OperationName in ("KeyDelete", "KeyPurge", "VaultDelete", "VaultPurge")
+      KQL
+    }
+
+    # Many 403s on the vault: a misconfigured app, or someone probing.
+    "kv-access-denied" = {
+      description = "Spike of denied requests on Key Vault."
+      severity    = 2
+      threshold   = 20
+      query       = <<-KQL
+        AzureDiagnostics
+        | where ResourceProvider == "MICROSOFT.KEYVAULT"
+        | where httpStatusCode_d == 403
+      KQL
+    }
+
+    # Shared keys and SAS are off, so 403s here mean a caller without RBAC.
+    "storage-auth-failures" = {
+      description = "Spike of unauthorised requests on storage."
+      severity    = 2
+      threshold   = 50
+      query       = <<-KQL
+        StorageBlobLogs
+        | where StatusCode == 403
+      KQL
+    }
+
+    # A valid identity reading far more blobs than usual: possible exfiltration.
+    "storage-mass-read" = {
+      description = "One identity read an unusual number of blobs in the window."
+      severity    = 1
+      threshold   = 0
+      query       = <<-KQL
+        StorageBlobLogs
+        | where OperationName == "GetBlob" and StatusCode == 200
+        | summarize reads = count() by RequesterObjectId
+        | where reads > ${var.mass_read_threshold}
+      KQL
+    }
+
+    # Entra-only auth means failed logins are tokens for principals without access.
+    "sql-failed-logins" = {
+      description = "Repeated failed logins on Azure SQL."
+      severity    = 2
+      threshold   = 10
+      query       = <<-KQL
+        AzureDiagnostics
+        | where Category == "SQLSecurityAuditEvents"
+        | where action_name_s has "LOGIN" and succeeded_s == "false"
+      KQL
+    }
+  }
+}
+
+resource "azurerm_monitor_scheduled_query_rules_alert_v2" "this" {
+  for_each = local.rules
+
+  name                 = "${var.prefix}-${each.key}"
+  description          = each.value.description
+  resource_group_name  = var.resource_group_name
+  location             = var.location
+  scopes               = [var.log_analytics_workspace_id]
+  severity             = each.value.severity
+  evaluation_frequency = "PT5M"
+  window_duration      = "PT15M"
+
+  criteria {
+    query                   = each.value.query
+    time_aggregation_method = "Count"
+    threshold               = each.value.threshold
+    operator                = "GreaterThan"
+
+    failing_periods {
+      minimum_failing_periods_to_trigger_alert = 1
+      number_of_evaluation_periods             = 1
+    }
+  }
+
+  action {
+    action_groups = [azurerm_monitor_action_group.security.id]
+  }
+
+  tags = var.tags
+}
