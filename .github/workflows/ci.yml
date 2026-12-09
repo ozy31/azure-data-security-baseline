@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   terraform:
-    name: fmt + validate
+    name: fmt + validate + test
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -38,6 +38,10 @@ jobs:
       - run: terraform init -backend=false -input=false
         working-directory: ${{ matrix.dir }}
       - run: terraform validate
+        working-directory: ${{ matrix.dir }}
+      - name: terraform test (mocked provider, no Azure access)
+        if: hashFiles(format('{0}/tests/*.tftest.hcl', matrix.dir)) != ''
+        run: terraform test
         working-directory: ${{ matrix.dir }}
 
   tflint:

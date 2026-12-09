@@ -1,14 +1,18 @@
 DIRS := terraform/modules/key-vault terraform/modules/storage terraform/modules/postgres terraform/modules/policy terraform/modules/data-lake terraform/modules/sql terraform/modules/event-hubs terraform/modules/databricks terraform/modules/defender terraform/modules/alerts terraform/examples/complete terraform/examples/lakehouse
 
-.PHONY: all fmt validate lint scan aliases
+.PHONY: all fmt validate test lint scan aliases
 
-all: fmt validate lint scan
+all: fmt validate test lint scan
 
 fmt:
 	terraform fmt -check -recursive terraform
 
 validate:
 	@for d in $(DIRS); do echo "== $$d"; (cd $$d && terraform init -backend=false -input=false >/dev/null && terraform validate) || exit 1; done
+
+# Plan-only tests with a mocked azurerm provider: no credentials needed.
+test:
+	@for d in $(DIRS); do if [ -d $$d/tests ]; then echo "== $$d"; (cd $$d && terraform init -backend=false -input=false >/dev/null && terraform test) || exit 1; fi; done
 
 lint:
 	tflint --init --config $(CURDIR)/.tflint.hcl
