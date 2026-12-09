@@ -1,0 +1,25 @@
+{
+  "displayName": "Event Hubs namespaces must disable local (SAS) authentication",
+  "description": "SAS keys and connection strings are shared secrets. Kafka and AMQP clients must use Entra ID tokens (SASL OAUTHBEARER) instead.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.EventHub/namespaces" },
+        { "anyOf": [
+          { "field": "Microsoft.EventHub/namespaces/disableLocalAuth", "exists": "false" },
+          { "field": "Microsoft.EventHub/namespaces/disableLocalAuth", "notEquals": "true" }
+        ] }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}

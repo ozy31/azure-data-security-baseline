@@ -1,0 +1,22 @@
+{
+  "displayName": "Event Hubs namespaces must disable public network access",
+  "description": "Streaming data is reached through a private endpoint only.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.EventHub/namespaces" },
+        { "field": "Microsoft.EventHub/namespaces/publicNetworkAccess", "notEquals": "Disabled" }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}

@@ -37,9 +37,9 @@ enforced (policy) and where it is checked before merge (CI).
 | Folder-level access inside a zone | `data-lake`: POSIX ACLs (access + default entries) on `folders` | – | – |
 | No public endpoint on Azure SQL | `sql`: public access off, private endpoint, outbound restriction | `sql-public-network-disabled` | Checkov |
 | No SQL logins on Azure SQL | `sql`: `azuread_authentication_only = true`, Entra group as admin | `sql-entra-only-auth` | Checkov |
-| No SAS keys on Event Hubs (Kafka) | `event-hubs`: `local_authentication_enabled = false`; Kafka clients use SASL OAUTHBEARER with managed identities | – | – |
+| No SAS keys on Event Hubs (Kafka) | `event-hubs`: `local_authentication_enabled = false`; Kafka clients use SASL OAUTHBEARER with managed identities | `eventhub-local-auth-disabled` | – |
 | Topic-level access on Event Hubs | `event-hubs`: Data Sender / Data Receiver scoped to one event hub | – | – |
-| No public endpoint on Event Hubs | `event-hubs`: public access off, network rules `Deny`, private endpoint | – | – |
+| No public endpoint on Event Hubs | `event-hubs`: public access off, network rules `Deny`, private endpoint | `eventhub-public-network-disabled` | – |
 | No passwords on PostgreSQL | `postgres`: Entra ID auth only, Entra group as admin | `postgres-flex-password-auth-disabled` | – |
 | Key Vault RBAC, least privilege | `key-vault`: RBAC model; deployer gets Crypto Officer on this vault only; each data service gets its own identity with Crypto Service Encryption User | – | – |
 | NSGs on data subnets | `examples/complete` | – | Checkov |
