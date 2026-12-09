@@ -9,10 +9,10 @@ The baseline follows four steps: **Classify, Encrypt, Restrict, Monitor**.
 
 | Step | What this repo does |
 |---|---|
-| Classify | Assumes the data is sensitive (Purview scanning is the next step) |
+| Classify | Zone labels on lake containers, Defender sensitive data discovery; PII handling in [docs/pii.md](docs/pii.md) |
 | Encrypt | TLS 1.2+, customer-managed keys (CMK) in Key Vault with automatic rotation, double encryption on storage |
-| Restrict | No public endpoints, no shared keys, no database passwords: Entra ID and managed identities only |
-| Monitor | Key Vault, blob and pgaudit logs in Log Analytics; policy compliance |
+| Restrict | No public endpoints, no shared keys or SAS keys, no database passwords: Entra ID and managed identities only |
+| Monitor | Key Vault, blob, SQL and pgaudit logs in Log Analytics; KQL alerts; Defender for Cloud; policy compliance |
 
 ## What's inside
 
@@ -20,16 +20,25 @@ The baseline follows four steps: **Classify, Encrypt, Restrict, Monitor**.
 terraform/
   modules/
     key-vault/   Premium vault, RBAC, purge protection, private endpoint, RSA-HSM keys with rotation policy
-    storage/     CMK, shared keys off, public access off, versioning, soft delete, optional WORM
+    storage/     CMK, shared keys off, public access off, versioning, soft delete, optional WORM, optional ADLS Gen2
+    data-lake/   raw / curated / consumption zones, group RBAC per container, folder ACLs
     postgres/    Flexible Server: private access, Entra-only auth, CMK, zone-redundant HA, pgaudit
-    policy/      8 custom policy definitions + initiative, assigned with Audit first
+    sql/         Azure SQL: Entra-only auth, private endpoint, TDE with CMK, auditing, optional ledger
+    event-hubs/  Kafka endpoint: no SAS keys (OAUTHBEARER), topic-level RBAC, CMK, private endpoint
+    databricks/  VNet injection, no public IP, private UI/API, Access Connector for Unity Catalog
+    defender/    Defender for Cloud plans for storage, SQL, PostgreSQL, Key Vault, CSPM
+    alerts/      KQL alert rules on the audit logs (key deletion, 403 spikes, mass reads, failed logins)
+    policy/      16 custom policy definitions + initiative, assigned with Audit first
   examples/
-    complete/    All of the above in one spoke, with private DNS and NSGs
+    complete/    Key Vault, storage, PostgreSQL and policy in one spoke, with private DNS and NSGs
+    lakehouse/   Event Hubs -> ADLS Gen2 zones -> Databricks -> Azure SQL, all private
 docs/
   controls.md        Every control: where it is implemented, enforced and checked
   tradeoffs.md       PMK vs CMK, TDE vs column encryption, private endpoint vs service endpoint, Audit vs Deny, ...
   appsec-tooling.md  SAST / SCA / DAST: what each finds, tools chosen and why
   threat-model.md    STRIDE on the data path, and what is still not covered
+  pii.md             Classify, minimise, mask / hash / tokenise / encrypt, erasure and crypto-shredding
+  data-flows.md      Step by step: a database query and a data lake read, with the control at each step
   adr/               Decisions: CMK, Entra-only auth, Policy rollout
 ```
 
@@ -49,6 +58,7 @@ outside them. Checkov catches the same problems earlier, in the pull request.
 | Check | Tool | Where |
 |---|---|---|
 | Formatting and validation | `terraform fmt`, `terraform validate` | CI, `make fmt validate` |
+| Module tests (mocked provider, no Azure access) | `terraform test` | CI, `make test` |
 | Lint, including the azurerm ruleset | tflint | CI, `make lint` |
 | IaC security scan | Checkov | CI, `make scan` |
 | Policy definitions | jq schema check in CI; `make aliases` checks aliases against Azure (needs `az login`) | |
@@ -59,7 +69,7 @@ Every Checkov skip carries its reason inline and is listed in
 
 ## Status
 
-The modules and example are validated in CI (fmt, validate, tflint, Checkov).
+The modules and examples are validated in CI (fmt, validate, test, tflint, Checkov).
 They are not applied from this repository: applying needs a runner with private
 network access, because the Key Vault has no public endpoint.
 
