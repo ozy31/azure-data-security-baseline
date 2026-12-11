@@ -1,4 +1,4 @@
-DIRS := terraform/modules/key-vault terraform/modules/storage terraform/modules/postgres terraform/modules/policy terraform/modules/data-lake terraform/modules/sql terraform/modules/event-hubs terraform/modules/databricks terraform/modules/defender terraform/modules/alerts terraform/examples/complete terraform/examples/lakehouse
+DIRS := terraform/modules/key-vault terraform/modules/storage terraform/modules/postgres terraform/modules/policy terraform/modules/data-lake terraform/modules/sql terraform/modules/event-hubs terraform/modules/databricks terraform/modules/defender terraform/modules/alerts terraform/modules/private-dns terraform/examples/complete terraform/examples/lakehouse
 
 .PHONY: all fmt validate test lint scan aliases
 

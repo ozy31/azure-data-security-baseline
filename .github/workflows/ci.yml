@@ -26,6 +26,7 @@ jobs:
           - terraform/modules/databricks
           - terraform/modules/defender
           - terraform/modules/alerts
+          - terraform/modules/private-dns
           - terraform/examples/complete
           - terraform/examples/lakehouse
     steps:
