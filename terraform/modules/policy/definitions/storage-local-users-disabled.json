@@ -1,0 +1,25 @@
+{
+  "displayName": "Storage accounts must disable local users (SFTP)",
+  "description": "Local users authenticate with passwords or SSH keys stored on the account, outside Entra ID and RBAC. Keeps every data path on Entra ID.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+        { "anyOf": [
+          { "field": "Microsoft.Storage/storageAccounts/isLocalUserEnabled", "exists": "false" },
+          { "field": "Microsoft.Storage/storageAccounts/isLocalUserEnabled", "notEquals": "false" }
+        ] }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}
