@@ -1,0 +1,52 @@
+# Plan-only tests with a mocked provider: no Azure credentials, no cost.
+
+mock_provider "azurerm" {}
+
+variables {
+  prefix                     = "demo"
+  location                   = "westeurope"
+  resource_group_name        = "rg-demo"
+  log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo/providers/Microsoft.OperationalInsights/workspaces/law"
+  alert_email                = "security@example.com"
+}
+
+run "every_rule_pages_the_security_team" {
+  command = plan
+
+  assert {
+    condition     = length(azurerm_monitor_scheduled_query_rules_alert_v2.this) == 5
+    error_message = "Five detection rules: key delete, vault 403s, storage 403s, mass read, SQL failed logins."
+  }
+
+  assert {
+    condition     = alltrue([for r in azurerm_monitor_scheduled_query_rules_alert_v2.this : contains(r.scopes, var.log_analytics_workspace_id)])
+    error_message = "Rules query the central workspace."
+  }
+}
+
+run "key_deletion_is_sev0_on_first_event" {
+  command = plan
+
+  assert {
+    condition     = azurerm_monitor_scheduled_query_rules_alert_v2.this["kv-key-delete"].severity == 0
+    error_message = "Deleting a CMK is the most severe event: data becomes unreadable."
+  }
+
+  assert {
+    condition     = azurerm_monitor_scheduled_query_rules_alert_v2.this["kv-key-delete"].criteria[0].threshold == 0
+    error_message = "One key deletion is enough to page."
+  }
+}
+
+run "mass_read_threshold_is_tunable" {
+  command = plan
+
+  variables {
+    mass_read_threshold = 1200
+  }
+
+  assert {
+    condition     = strcontains(azurerm_monitor_scheduled_query_rules_alert_v2.this["storage-mass-read"].criteria[0].query, "reads > 1200")
+    error_message = "The mass-read threshold comes from the variable."
+  }
+}
