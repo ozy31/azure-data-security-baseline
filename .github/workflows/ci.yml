@@ -27,6 +27,7 @@ jobs:
           - terraform/modules/defender
           - terraform/modules/alerts
           - terraform/modules/private-dns
+          - terraform/modules/customer-keys
           - terraform/examples/complete
           - terraform/examples/lakehouse
     steps:
