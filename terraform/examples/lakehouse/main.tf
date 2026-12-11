@@ -73,28 +73,14 @@ resource "azurerm_subnet_network_security_group_association" "private_endpoints"
   network_security_group_id = azurerm_network_security_group.private_endpoints.id
 }
 
-# In a landing zone these live in the hub (see terraform-azure-landing-zone).
-resource "azurerm_private_dns_zone" "zones" {
-  for_each = toset([
-    "privatelink.vaultcore.azure.net",
-    "privatelink.blob.core.windows.net",
-    "privatelink.dfs.core.windows.net",
-    "privatelink.servicebus.windows.net",
-    "privatelink.database.windows.net",
-    "privatelink.azuredatabricks.net",
-  ])
+# In a landing zone the hub owns these zones (see terraform-azure-landing-zone)
+# and links them to each spoke; here one VNet stands in for both.
+module "private_dns" {
+  source = "../../modules/private-dns"
 
-  name                = each.value
   resource_group_name = azurerm_resource_group.this.name
-}
-
-resource "azurerm_private_dns_zone_virtual_network_link" "links" {
-  for_each = azurerm_private_dns_zone.zones
-
-  name                  = "link-${azurerm_virtual_network.this.name}"
-  resource_group_name   = azurerm_resource_group.this.name
-  private_dns_zone_name = each.value.name
-  virtual_network_id    = azurerm_virtual_network.this.id
+  services            = ["vault", "blob", "dfs", "servicebus", "sql", "databricks"]
+  vnet_ids            = { lakehouse = azurerm_virtual_network.this.id }
 }
 
 module "key_vault" {
@@ -104,7 +90,7 @@ module "key_vault" {
   location                   = var.location
   resource_group_name        = azurerm_resource_group.this.name
   private_endpoint_subnet_id = azurerm_subnet.private_endpoints.id
-  private_dns_zone_id        = azurerm_private_dns_zone.zones["privatelink.vaultcore.azure.net"].id
+  private_dns_zone_id        = module.private_dns.zone_ids["vault"]
   log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
   deployer_object_id         = data.azurerm_client_config.current.object_id
   key_names                  = ["lake-cmk", "eventhubs-cmk", "sql-cmk"]
@@ -120,8 +106,8 @@ module "lake_storage" {
   key_vault_id               = module.key_vault.id
   cmk_versionless_key_id     = module.key_vault.versionless_key_ids["lake-cmk"]
   private_endpoint_subnet_id = azurerm_subnet.private_endpoints.id
-  private_dns_zone_id        = azurerm_private_dns_zone.zones["privatelink.blob.core.windows.net"].id
-  private_dns_zone_id_dfs    = azurerm_private_dns_zone.zones["privatelink.dfs.core.windows.net"].id
+  private_dns_zone_id        = module.private_dns.zone_ids["blob"]
+  private_dns_zone_id_dfs    = module.private_dns.zone_ids["dfs"]
   log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
 }
 
@@ -156,7 +142,7 @@ module "event_hubs" {
   key_vault_id               = module.key_vault.id
   cmk_versionless_key_id     = module.key_vault.versionless_key_ids["eventhubs-cmk"]
   private_endpoint_subnet_id = azurerm_subnet.private_endpoints.id
-  private_dns_zone_id        = azurerm_private_dns_zone.zones["privatelink.servicebus.windows.net"].id
+  private_dns_zone_id        = module.private_dns.zone_ids["servicebus"]
   log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
 
   topics = {
@@ -176,7 +162,7 @@ module "databricks" {
   host_subnet_cidr           = cidrsubnet(var.address_space, 4, 2)
   container_subnet_cidr      = cidrsubnet(var.address_space, 4, 3)
   private_endpoint_subnet_id = azurerm_subnet.private_endpoints.id
-  private_dns_zone_id        = azurerm_private_dns_zone.zones["privatelink.azuredatabricks.net"].id
+  private_dns_zone_id        = module.private_dns.zone_ids["databricks"]
   lake_container_ids         = values(module.data_lake.container_ids)
   log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
 }
@@ -192,7 +178,7 @@ module "sql" {
   admin_group_object_id      = var.db_admin_group_object_id
   admin_group_name           = var.db_admin_group_name
   private_endpoint_subnet_id = azurerm_subnet.private_endpoints.id
-  private_dns_zone_id        = azurerm_private_dns_zone.zones["privatelink.database.windows.net"].id
+  private_dns_zone_id        = module.private_dns.zone_ids["sql"]
   log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
 }
 
