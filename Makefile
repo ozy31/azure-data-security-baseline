@@ -1,8 +1,8 @@
 DIRS := terraform/modules/key-vault terraform/modules/storage terraform/modules/postgres terraform/modules/policy terraform/modules/data-lake terraform/modules/sql terraform/modules/event-hubs terraform/modules/databricks terraform/modules/defender terraform/modules/alerts terraform/modules/private-dns terraform/modules/customer-keys terraform/examples/complete terraform/examples/lakehouse
 
-.PHONY: all fmt validate test lint scan aliases
+.PHONY: all fmt validate test lint scan coverage aliases
 
-all: fmt validate test lint scan
+all: coverage fmt validate test lint scan
 
 fmt:
 	terraform fmt -check -recursive terraform
@@ -20,6 +20,9 @@ lint:
 
 scan:
 	checkov -d terraform --framework terraform --quiet --compact
+
+coverage:
+	./hack/check-matrix.sh
 
 # Needs `az login`. Confirms every policy alias exists in Azure.
 aliases:
