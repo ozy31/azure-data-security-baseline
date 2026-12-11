@@ -19,7 +19,7 @@ enforced (policy) and where it is checked before merge (CI).
 | CMK + double encryption for Event Hubs | `event-hubs`: Premium, `customer_managed_key` with infrastructure encryption | – | – |
 | TLS 1.2+ and secure transport for PostgreSQL | `postgres`: `require_secure_transport`, `ssl_min_protocol_version` | – | – |
 | Customer-managed key (CMK) for storage | `storage`: `customer_managed_key` with a versionless key ID | `storage-cmk-required` | Checkov |
-| TDE with CMK for Azure SQL | `sql`: `transparent_data_encryption_key_vault_key_id` (versionless) | – | Checkov |
+| TDE with CMK for Azure SQL | `sql`: `azurerm_mssql_server_transparent_data_encryption` with `auto_rotation_enabled` | – | Checkov |
 | CMK for PostgreSQL | `postgres`: `customer_managed_key` (only possible at creation) | – | Checkov |
 | Double encryption for storage | `storage`: `infrastructure_encryption_enabled` | – | Checkov |
 | HSM-backed keys with automatic rotation | `key-vault`: premium SKU, `RSA-HSM` 3072, `rotation_policy` | – | Checkov (skip with reason, see below) |

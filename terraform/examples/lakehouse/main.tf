@@ -188,7 +188,7 @@ module "sql" {
   location                   = var.location
   resource_group_name        = azurerm_resource_group.this.name
   key_vault_id               = module.key_vault.id
-  cmk_versionless_key_id     = module.key_vault.versionless_key_ids["sql-cmk"]
+  cmk_key_id                 = module.key_vault.key_ids["sql-cmk"]
   admin_group_object_id      = var.db_admin_group_object_id
   admin_group_name           = var.db_admin_group_name
   private_endpoint_subnet_id = azurerm_subnet.private_endpoints.id

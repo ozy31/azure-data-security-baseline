@@ -32,12 +32,13 @@ variable "key_vault_id" {
   type = string
 }
 
-variable "cmk_versionless_key_id" {
-  type = string
+variable "cmk_key_id" {
+  description = "Versioned key ID (module.key_vault.key_ids[...]). Auto rotation moves TDE to newer versions."
+  type        = string
 
   validation {
-    condition     = can(regex("/keys/[^/]+$", var.cmk_versionless_key_id))
-    error_message = "Pass the versionless key ID (ending in /keys/<name>)."
+    condition     = can(regex("/keys/[^/]+/[^/]+$", var.cmk_key_id))
+    error_message = "Azure SQL needs the versioned key ID (ending in /keys/<name>/<version>)."
   }
 }
 

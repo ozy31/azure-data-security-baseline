@@ -1,7 +1,8 @@
 # Azure SQL Database for sensitive data.
 #
 # Controls (see docs/controls.md):
-#   Encrypt  - TDE with a customer-managed key (versionless -> automatic rotation),
+#   Encrypt  - TDE with a customer-managed key; auto_rotation_enabled makes the
+#              server follow new key versions (the API needs a versioned ID),
 #              TLS 1.2 minimum. Column-level protection (Always Encrypted, dynamic
 #              data masking) is a schema decision; see docs/pii.md.
 #   Restrict - no public endpoint, private endpoint only, Entra ID authentication
@@ -32,8 +33,7 @@ resource "azurerm_mssql_server" "this" {
   version             = "12.0"
 
   # Encrypt
-  minimum_tls_version                          = "1.2"
-  transparent_data_encryption_key_vault_key_id = var.cmk_versionless_key_id
+  minimum_tls_version = "1.2"
 
   # Restrict
   public_network_access_enabled        = false
@@ -57,6 +57,17 @@ resource "azurerm_mssql_server" "this" {
   lifecycle {
     prevent_destroy = true
   }
+
+  depends_on = [azurerm_role_assignment.cmk_crypto_user]
+}
+
+# TDE protector. Unlike storage, Azure SQL takes a versioned key ID; with
+# auto_rotation_enabled it checks the vault and moves to the newest version
+# itself, so the key's rotation policy still needs no redeploy.
+resource "azurerm_mssql_server_transparent_data_encryption" "this" {
+  server_id             = azurerm_mssql_server.this.id
+  key_vault_key_id      = var.cmk_key_id
+  auto_rotation_enabled = true
 
   depends_on = [azurerm_role_assignment.cmk_crypto_user]
 }
