@@ -23,12 +23,14 @@ terraform/
     storage/     CMK, shared keys off, public access off, versioning, soft delete, optional WORM, optional ADLS Gen2
     data-lake/   raw / curated / consumption zones, group RBAC per container, folder ACLs
     postgres/    Flexible Server: private access, Entra-only auth, CMK, zone-redundant HA, pgaudit
-    sql/         Azure SQL: Entra-only auth, private endpoint, TDE with CMK, auditing, optional ledger
+    sql/         Azure SQL: Entra-only auth, private endpoint, TDE with CMK (auto rotation), auditing, optional ledger
     event-hubs/  Kafka endpoint: no SAS keys (OAUTHBEARER), topic-level RBAC, CMK, private endpoint
     databricks/  VNet injection, no public IP, private UI/API, Access Connector for Unity Catalog
     defender/    Defender for Cloud plans for storage, SQL, PostgreSQL, Key Vault, CSPM
     alerts/      KQL alert rules on the audit logs (key deletion, 403 spikes, mass reads, failed logins)
-    policy/      16 custom policy definitions + initiative, assigned with Audit first
+    private-dns/ privatelink zones per data service, linked to every VNet
+    customer-keys/ one key per customer, for GDPR erasure by crypto-shredding
+    policy/      18 custom policy definitions + initiative, assigned with Audit first
   examples/
     complete/    Key Vault, storage, PostgreSQL and policy in one spoke, with private DNS and NSGs
     lakehouse/   Event Hubs -> ADLS Gen2 zones -> Databricks -> Azure SQL, all private
@@ -39,6 +41,7 @@ docs/
   threat-model.md    STRIDE on the data path, and what is still not covered
   pii.md             Classify, minimise, mask / hash / tokenise / encrypt, erasure and crypto-shredding
   data-flows.md      Step by step: a database query and a data lake read, with the control at each step
+  runbooks/          GDPR erasure: find every copy, DELETE + VACUUM, crypto-shred, prove it
   adr/               Decisions: CMK, Entra-only auth, Policy rollout
 ```
 
@@ -58,7 +61,8 @@ outside them. Checkov catches the same problems earlier, in the pull request.
 | Check | Tool | Where |
 |---|---|---|
 | Formatting and validation | `terraform fmt`, `terraform validate` | CI, `make fmt validate` |
-| Module tests (mocked provider, no Azure access) | `terraform test` | CI, `make test` |
+| Module tests (mocked provider, no Azure access) | `terraform test` in every module except `postgres` and `defender` | CI, `make test` |
+| Every module is in CI | `hack/check-matrix.sh` | CI, `make coverage` |
 | Lint, including the azurerm ruleset | tflint | CI, `make lint` |
 | IaC security scan | Checkov | CI, `make scan` |
 | Policy definitions | jq schema check in CI; `make aliases` checks aliases against Azure (needs `az login`) | |

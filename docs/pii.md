@@ -57,6 +57,8 @@ access control.
 Crypto-shredding is the only approach that also covers backups and copies
 you cannot rewrite. The account-level version of the same idea is already in
 this repo: disabling a CMK makes everything encrypted with it unreadable.
+The per-customer version is `terraform/modules/customer-keys`, and the steps
+are in [runbooks/gdpr-erasure.md](runbooks/gdpr-erasure.md).
 
 ## 6. Retain only as long as needed
 

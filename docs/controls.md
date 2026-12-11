@@ -17,6 +17,8 @@ enforced (policy) and where it is checked before merge (CI).
 | TLS 1.2+ for storage | `storage`: `min_tls_version = "TLS1_2"`, HTTPS only | `storage-min-tls-12` | Checkov |
 | TLS 1.2+ for Azure SQL | `sql`: `minimum_tls_version = "1.2"` | `sql-min-tls-12` | Checkov |
 | CMK + double encryption for Event Hubs | `event-hubs`: Premium, `customer_managed_key` with infrastructure encryption | – | – |
+| TLS 1.2+ for Event Hubs (Kafka) | `event-hubs`: `minimum_tls_version = "1.2"` | `eventhub-min-tls-12` | – |
+| Per-customer keys for erasure (crypto-shredding) | `customer-keys`: one RSA-HSM key per customer, app can only wrap/unwrap | – | Tests: `customer-keys` |
 | TLS 1.2+ and secure transport for PostgreSQL | `postgres`: `require_secure_transport`, `ssl_min_protocol_version` | – | – |
 | Customer-managed key (CMK) for storage | `storage`: `customer_managed_key` with a versionless key ID | `storage-cmk-required` | Checkov |
 | TDE with CMK for Azure SQL | `sql`: `azurerm_mssql_server_transparent_data_encryption` with `auto_rotation_enabled` | – | Checkov |
@@ -32,7 +34,7 @@ enforced (policy) and where it is checked before merge (CI).
 | No public endpoint on storage | `storage`: public access off, network rules `Deny`, private endpoint | `storage-public-network-disabled` | Checkov |
 | No public endpoint on PostgreSQL | `postgres`: private access (delegated subnet) | `postgres-flex-public-network-disabled` | Checkov |
 | No shared keys on storage | `storage`: `shared_access_key_enabled = false`, OAuth default | `storage-shared-key-disabled` | Checkov |
-| No local users (SFTP) on storage | `storage`: `local_user_enabled = false` | – | Checkov |
+| No local users (SFTP) on storage | `storage`: `local_user_enabled = false` | `storage-local-users-disabled` | Checkov |
 | Lake access per zone, groups only | `data-lake`: Reader / Contributor at container scope for Entra groups | – | – |
 | Folder-level access inside a zone | `data-lake`: POSIX ACLs (access + default entries) on `folders` | – | – |
 | No public endpoint on Azure SQL | `sql`: public access off, private endpoint, outbound restriction | `sql-public-network-disabled` | Checkov |
@@ -40,6 +42,7 @@ enforced (policy) and where it is checked before merge (CI).
 | No SAS keys on Event Hubs (Kafka) | `event-hubs`: `local_authentication_enabled = false`; Kafka clients use SASL OAUTHBEARER with managed identities | `eventhub-local-auth-disabled` | – |
 | Topic-level access on Event Hubs | `event-hubs`: Data Sender / Data Receiver scoped to one event hub | – | – |
 | No public endpoint on Event Hubs | `event-hubs`: public access off, network rules `Deny`, private endpoint | `eventhub-public-network-disabled` | – |
+| Private endpoints resolve privately | `private-dns`: one privatelink zone per service, linked to every VNet, no auto-registration | – | Tests: `private-dns` |
 | Databricks without public surface | `databricks`: VNet injection, no public IP (Secure Cluster Connectivity), front-end private endpoint, public access off | `databricks-no-public-ip`, `databricks-public-network-disabled`, `databricks-premium-sku` | Checkov |
 | No storage keys in notebooks | `databricks`: Access Connector (managed identity) with Data Contributor on lake containers only | – | – |
 | No passwords on PostgreSQL | `postgres`: Entra ID auth only, Entra group as admin | `postgres-flex-password-auth-disabled` | – |
@@ -72,7 +75,7 @@ enforced (policy) and where it is checked before merge (CI).
 
 | Check | Why it is skipped |
 |---|---|
-| CKV_AZURE_40 key expiration date | Expiry is set through `rotation_policy.expire_after`. A fixed `expiration_date` would stop automatic rotation. |
+| CKV_AZURE_40 key expiration date (`key-vault`, `customer-keys`) | Expiry is set through `rotation_policy.expire_after`. A fixed `expiration_date` would stop automatic rotation. |
 | CKV_AZURE_136 PostgreSQL geo backup | Geo backup with CMK needs a second key and identity in the paired region. It is opt-in through `geo_backup_key_id`. |
 | CKV2_AZURE_57 PostgreSQL private endpoint | The server uses private access (VNet integration). It has no public endpoint at all. |
 | CKV_AZURE_33 storage queue logging | Blob-only account; the queue service is not used. |
