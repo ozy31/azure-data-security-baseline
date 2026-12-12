@@ -98,6 +98,20 @@ locals {
         | where action_name_s has "LOGIN" and succeeded_s == "false"
       KQL
     }
+
+    # Who can decrypt is decided by role assignments. A new grant outside the
+    # pipeline (portal, CLI) is how access quietly widens.
+    "role-assignment-change" = {
+      description = "A role assignment was created or deleted."
+      severity    = 2
+      threshold   = 0
+      query       = <<-KQL
+        AzureActivity
+        | where CategoryValue == "Administrative"
+        | where OperationNameValue in~ ("MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE", "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/DELETE")
+        | where ActivityStatusValue == "Success"
+      KQL
+    }
   }
 }
 

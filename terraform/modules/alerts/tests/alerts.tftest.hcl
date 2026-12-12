@@ -20,8 +20,8 @@ run "every_rule_pages_the_security_team" {
   command = plan
 
   assert {
-    condition     = length(azurerm_monitor_scheduled_query_rules_alert_v2.this) == 5
-    error_message = "Five detection rules: key delete, vault 403s, storage 403s, mass read, SQL failed logins."
+    condition     = length(azurerm_monitor_scheduled_query_rules_alert_v2.this) == 6
+    error_message = "Six detection rules: key delete, vault 403s, storage 403s, mass read, SQL failed logins, role changes."
   }
 
   assert {
