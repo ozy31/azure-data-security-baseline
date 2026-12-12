@@ -1,0 +1,13 @@
+# Copy to terraform.tfvars (git-ignored) and fill in. Object IDs are Entra
+# groups, never individual users.
+prefix   = "payments"
+location = "westeurope"
+
+ingestion_group_object_id   = "00000000-0000-0000-0000-000000000001" # only writers to raw
+engineering_group_object_id = "00000000-0000-0000-0000-000000000002" # read curated
+analyst_group_object_id     = "00000000-0000-0000-0000-000000000003" # read consumption
+
+db_admin_group_object_id = "00000000-0000-0000-0000-000000000004"
+db_admin_group_name      = "sg-sql-admins"
+
+security_email = "security@example.com" # shared mailbox, not a person
