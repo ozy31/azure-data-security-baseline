@@ -1,0 +1,25 @@
+{
+  "displayName": "Key Vaults must use the Azure RBAC permission model",
+  "description": "Access policies are per vault, invisible to PIM and access reviews, and grant whole permission sets. Azure RBAC gives scoped, reviewable roles such as Crypto Service Encryption User.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.KeyVault/vaults" },
+        { "anyOf": [
+          { "field": "Microsoft.KeyVault/vaults/enableRbacAuthorization", "exists": "false" },
+          { "field": "Microsoft.KeyVault/vaults/enableRbacAuthorization", "notEquals": "true" }
+        ] }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}
