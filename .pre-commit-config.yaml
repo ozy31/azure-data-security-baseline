@@ -1,0 +1,28 @@
+# Same checks as CI, run before each commit: `pip install pre-commit && pre-commit install`.
+# Versions are pinned for the same reason the CI tools are (docs/appsec-tooling.md).
+repos:
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.99.4
+    hooks:
+      - id: terraform_fmt
+      - id: terraform_tflint
+        args: ["--args=--config=__GIT_WORKING_DIR__/.tflint.hcl"]
+
+  - repo: https://github.com/bridgecrewio/checkov
+    rev: 3.4.14
+    hooks:
+      - id: checkov
+        args: ["--framework", "terraform", "--quiet", "--compact"]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-json
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-merge-conflict
