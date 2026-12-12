@@ -1,0 +1,21 @@
+# Weekly update PRs for pinned versions. CI (fmt, validate, test, tflint,
+# Checkov) must pass before a bump is merged.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: terraform
+    directories:
+      - /terraform/modules/*
+      - /terraform/examples/*
+    schedule:
+      interval: weekly
+    groups:
+      azurerm:
+        patterns: ["hashicorp/azurerm"]
