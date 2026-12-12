@@ -27,10 +27,10 @@ terraform/
     event-hubs/  Kafka endpoint: no SAS keys (OAUTHBEARER), topic-level RBAC, CMK, private endpoint
     databricks/  VNet injection, no public IP, private UI/API, Access Connector for Unity Catalog
     defender/    Defender for Cloud plans for storage, SQL, PostgreSQL, Key Vault, CSPM
-    alerts/      KQL alert rules on the audit logs (key deletion, 403 spikes, mass reads, failed logins)
+    alerts/      activity log export + KQL rules (key deletion, 403 spikes, mass reads, failed logins, role changes, logging switched off)
     private-dns/ privatelink zones per data service, linked to every VNet
     customer-keys/ one key per customer, for GDPR erasure by crypto-shredding
-    policy/      18 custom policy definitions + initiative, assigned with Audit first
+    policy/      20 custom policy definitions + initiative, assigned with Audit first
   examples/
     complete/    Key Vault, storage, PostgreSQL and policy in one spoke, with private DNS and NSGs
     lakehouse/   Event Hubs -> ADLS Gen2 zones -> Databricks -> Azure SQL, all private
@@ -42,7 +42,7 @@ docs/
   pii.md             Classify, minimise, mask / hash / tokenise / encrypt, erasure and crypto-shredding
   data-flows.md      Step by step: a database query and a data lake read, with the control at each step
   runbooks/          GDPR erasure: find every copy, DELETE + VACUUM, crypto-shred, prove it
-  adr/               Decisions: CMK, Entra-only auth, Policy rollout
+  adr/               Decisions: CMK, Entra-only auth, Policy rollout, crypto-shredding, hub-owned private DNS
 ```
 
 ## Defence in depth: three layers
@@ -61,12 +61,14 @@ outside them. Checkov catches the same problems earlier, in the pull request.
 | Check | Tool | Where |
 |---|---|---|
 | Formatting and validation | `terraform fmt`, `terraform validate` | CI, `make fmt validate` |
-| Module tests (mocked provider, no Azure access) | `terraform test` in every module except `postgres` and `defender` | CI, `make test` |
+| Module tests (mocked provider, no Azure access) | `terraform test` in every module | CI, `make test` |
 | Every module is in CI | `hack/check-matrix.sh` | CI, `make coverage` |
 | Lint, including the azurerm ruleset | tflint | CI, `make lint` |
 | IaC security scan | Checkov | CI, `make scan` |
 | Policy definitions | jq schema check in CI; `make aliases` checks aliases against Azure (needs `az login`) | |
 | Secrets | gitleaks | CI |
+| Same checks before each commit | pre-commit (`.pre-commit-config.yaml`) | local |
+| Pinned versions kept current | Dependabot (Actions, azurerm) | weekly PRs |
 
 Every Checkov skip carries its reason inline and is listed in
 [docs/controls.md](docs/controls.md#checkov-skips-each-with-a-reason).

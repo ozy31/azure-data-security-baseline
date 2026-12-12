@@ -23,7 +23,7 @@ enforced (policy) and where it is checked before merge (CI).
 | Customer-managed key (CMK) for storage | `storage`: `customer_managed_key` with a versionless key ID | `storage-cmk-required` | Checkov |
 | TDE with CMK for Azure SQL | `sql`: `azurerm_mssql_server_transparent_data_encryption` with `auto_rotation_enabled` | – | Checkov |
 | CMK for PostgreSQL | `postgres`: `customer_managed_key` (only possible at creation) | – | Checkov |
-| Double encryption for storage | `storage`: `infrastructure_encryption_enabled` | – | Checkov |
+| Double encryption for storage | `storage`: `infrastructure_encryption_enabled` | `storage-infrastructure-encryption` | Checkov |
 | HSM-backed keys with automatic rotation | `key-vault`: premium SKU, `RSA-HSM` 3072, `rotation_policy` | – | Checkov (skip with reason, see below) |
 
 ## Restrict
@@ -46,7 +46,7 @@ enforced (policy) and where it is checked before merge (CI).
 | Databricks without public surface | `databricks`: VNet injection, no public IP (Secure Cluster Connectivity), front-end private endpoint, public access off | `databricks-no-public-ip`, `databricks-public-network-disabled`, `databricks-premium-sku` | Checkov |
 | No storage keys in notebooks | `databricks`: Access Connector (managed identity) with Data Contributor on lake containers only | – | – |
 | No passwords on PostgreSQL | `postgres`: Entra ID auth only, Entra group as admin | `postgres-flex-password-auth-disabled` | – |
-| Key Vault RBAC, least privilege | `key-vault`: RBAC model; deployer gets Crypto Officer on this vault only; each data service gets its own identity with Crypto Service Encryption User | – | – |
+| Key Vault RBAC, least privilege | `key-vault`: RBAC model; deployer gets Crypto Officer on this vault only; each data service gets its own identity with Crypto Service Encryption User | `keyvault-rbac-authorization` | Tests: `key-vault` |
 | NSGs on data subnets | `examples/complete` | – | Checkov |
 
 ## Recover
@@ -68,7 +68,8 @@ enforced (policy) and where it is checked before merge (CI).
 | Azure SQL auditing + Defender alerts | `sql`: server auditing to Log Analytics, security alert policy |
 | pgaudit (write, ddl, role) + connections | `postgres`: server parameters + diagnostic setting |
 | Threat detection on data services | `defender`: Defender for Storage (malware scanning, sensitive data discovery), SQL, open-source databases, Key Vault, CSPM |
-| Alerts on the audit logs | `alerts`: key delete/purge, Key Vault and storage 403 spikes, mass blob reads by one identity, SQL failed logins |
+| Alerts on the audit logs | `alerts`: key delete/purge, Key Vault and storage 403 spikes, mass blob reads by one identity, SQL failed logins, role assignment changes, deleted diagnostic settings |
+| Control plane log in the same workspace | `alerts`: subscription activity log (Administrative, Security, Policy, Alert) exported to Log Analytics |
 | Compliance view | `policy`: initiative assignment (Audit first) |
 
 ## Checkov skips, each with a reason
