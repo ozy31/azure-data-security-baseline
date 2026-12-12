@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+prefix   = "payments"
+location = "westeurope"
+
+db_admin_group_object_id = "00000000-0000-0000-0000-000000000004" # Entra group, not a person
+db_admin_group_name      = "sg-postgres-admins"
+
+# Start the initiative in Audit (ADR 0003).
+management_group_id = "/providers/Microsoft.Management/managementGroups/mg-landing-zones"
