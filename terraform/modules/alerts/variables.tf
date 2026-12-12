@@ -26,6 +26,12 @@ variable "mass_read_threshold" {
   default     = 5000
 }
 
+variable "export_activity_log" {
+  description = "Send the subscription activity log to the workspace. Turn off if the platform team already exports it."
+  type        = bool
+  default     = true
+}
+
 variable "tags" {
   type    = map(string)
   default = {}

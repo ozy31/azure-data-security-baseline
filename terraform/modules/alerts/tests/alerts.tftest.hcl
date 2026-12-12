@@ -1,6 +1,12 @@
 # Plan-only tests with a mocked provider: no Azure credentials, no cost.
 
-mock_provider "azurerm" {}
+mock_provider "azurerm" {
+  mock_data "azurerm_subscription" {
+    defaults = {
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000"
+    }
+  }
+}
 
 variables {
   prefix                     = "demo"
@@ -48,5 +54,19 @@ run "mass_read_threshold_is_tunable" {
   assert {
     condition     = strcontains(azurerm_monitor_scheduled_query_rules_alert_v2.this["storage-mass-read"].criteria[0].query, "reads > 1200")
     error_message = "The mass-read threshold comes from the variable."
+  }
+}
+
+run "activity_log_reaches_the_workspace" {
+  command = plan
+
+  assert {
+    condition     = length(azurerm_monitor_diagnostic_setting.activity_log) == 1
+    error_message = "The activity log is exported by default."
+  }
+
+  assert {
+    condition     = contains([for l in azurerm_monitor_diagnostic_setting.activity_log[0].enabled_log : l.category], "Administrative")
+    error_message = "Administrative events (role assignments, deletes) are exported."
   }
 }

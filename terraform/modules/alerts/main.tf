@@ -17,6 +17,26 @@ resource "azurerm_monitor_action_group" "security" {
   tags = var.tags
 }
 
+# The subscription activity log (control plane: who changed what) goes to the
+# same workspace, so rules can join it with data plane logs. Without this the
+# AzureActivity table stays empty.
+data "azurerm_subscription" "current" {}
+
+resource "azurerm_monitor_diagnostic_setting" "activity_log" {
+  count = var.export_activity_log ? 1 : 0
+
+  name                       = "activity-to-law"
+  target_resource_id         = data.azurerm_subscription.current.id
+  log_analytics_workspace_id = var.log_analytics_workspace_id
+
+  dynamic "enabled_log" {
+    for_each = ["Administrative", "Security", "Policy", "Alert"]
+    content {
+      category = enabled_log.value
+    }
+  }
+}
+
 locals {
   rules = {
     # Deleting or purging a CMK makes every dataset encrypted with it unreadable.
