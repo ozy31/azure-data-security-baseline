@@ -20,8 +20,8 @@ run "every_rule_pages_the_security_team" {
   command = plan
 
   assert {
-    condition     = length(azurerm_monitor_scheduled_query_rules_alert_v2.this) == 6
-    error_message = "Six detection rules: key delete, vault 403s, storage 403s, mass read, SQL failed logins, role changes."
+    condition     = length(azurerm_monitor_scheduled_query_rules_alert_v2.this) == 7
+    error_message = "Six detection rules: key delete, vault 403s, storage 403s, mass read, SQL failed logins, role changes, logging switched off."
   }
 
   assert {
@@ -68,5 +68,14 @@ run "activity_log_reaches_the_workspace" {
   assert {
     condition     = contains([for l in azurerm_monitor_diagnostic_setting.activity_log[0].enabled_log : l.category], "Administrative")
     error_message = "Administrative events (role assignments, deletes) are exported."
+  }
+}
+
+run "losing_logs_is_sev1" {
+  command = plan
+
+  assert {
+    condition     = azurerm_monitor_scheduled_query_rules_alert_v2.this["diagnostic-setting-delete"].severity == 1
+    error_message = "A deleted diagnostic setting blinds detection and pages at sev 1."
   }
 }

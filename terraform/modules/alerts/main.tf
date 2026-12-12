@@ -112,6 +112,19 @@ locals {
         | where ActivityStatusValue == "Success"
       KQL
     }
+
+    # Deleting a diagnostic setting blinds every rule above. An attacker with
+    # write access does this first.
+    "diagnostic-setting-delete" = {
+      description = "A diagnostic setting was deleted: logs from a resource stopped."
+      severity    = 1
+      threshold   = 0
+      query       = <<-KQL
+        AzureActivity
+        | where OperationNameValue =~ "MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE"
+        | where ActivityStatusValue == "Success"
+      KQL
+    }
   }
 }
 
