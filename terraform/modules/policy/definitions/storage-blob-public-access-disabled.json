@@ -1,0 +1,44 @@
+{
+  "displayName": "Storage accounts must not allow anonymous blob access",
+  "description": "One container set to public by mistake exposes its blobs to anyone with the URL. Turning it off at account level makes that impossible.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": {
+        "displayName": "Effect"
+      },
+      "allowedValues": [
+        "Audit",
+        "Deny",
+        "Disabled"
+      ],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        {
+          "field": "type",
+          "equals": "Microsoft.Storage/storageAccounts"
+        },
+        {
+          "anyOf": [
+            {
+              "field": "Microsoft.Storage/storageAccounts/allowBlobPublicAccess",
+              "exists": "false"
+            },
+            {
+              "field": "Microsoft.Storage/storageAccounts/allowBlobPublicAccess",
+              "notEquals": "false"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "effect": "[parameters('effect')]"
+    }
+  }
+}
