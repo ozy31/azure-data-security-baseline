@@ -8,7 +8,7 @@ enforced (policy) and where it is checked before merge (CI).
 
 | Control | Where | Notes |
 |---|---|---|
-| Know which stores hold personal or card data | Tags + Microsoft Purview scans (outside this repo); `defender` turns on sensitive data discovery for storage | Classification decides which stores need CMK and immutability. This repo assumes the data is sensitive. |
+| Know which stores hold personal or card data | `purview`: private account with a read-only scanner identity (scan rules and schedules live in Purview); `defender` turns on sensitive data discovery for storage | Classification decides which stores need CMK and immutability. This repo assumes the data is sensitive. |
 
 ## Encrypt
 
@@ -35,6 +35,8 @@ enforced (policy) and where it is checked before merge (CI).
 | No public endpoint on PostgreSQL | `postgres`: private access (delegated subnet) | `postgres-flex-public-network-disabled` | Checkov |
 | No shared keys on storage | `storage`: `shared_access_key_enabled = false`, OAuth default | `storage-shared-key-disabled` | Checkov |
 | No local users (SFTP) on storage | `storage`: `local_user_enabled = false` | `storage-local-users-disabled` | Checkov |
+| No anonymous blob access | `storage`: `allow_nested_items_to_be_public = false` | `storage-blob-public-access-disabled` | Checkov |
+| No replication to other tenants | `storage`: `cross_tenant_replication_enabled = false` | `storage-cross-tenant-replication-disabled` | Checkov |
 | Lake access per zone, groups only | `data-lake`: Reader / Contributor at container scope for Entra groups | – | – |
 | Folder-level access inside a zone | `data-lake`: POSIX ACLs (access + default entries) on `folders` | – | – |
 | No public endpoint on Azure SQL | `sql`: public access off, private endpoint, outbound restriction | `sql-public-network-disabled` | Checkov |
@@ -54,7 +56,8 @@ enforced (policy) and where it is checked before merge (CI).
 | Control | Module | Notes |
 |---|---|---|
 | Keys cannot be purged | `key-vault`: purge protection, 90-day soft delete, `prevent_destroy` | Policy: `keyvault-purge-protection` |
-| Blob versioning + soft delete | `storage` | 30 days by default |
+| Blob versioning + soft delete | `storage` | 30 days by default; policy `storage-blob-soft-delete` |
+| Retention per lake zone (storage limitation) | `data-lake`: `delete_after_days` per zone, lifecycle management policy | Tests: `data-lake` |
 | Immutable storage (WORM) | `storage`: `immutability_days` | Starts `Unlocked`; lock after review |
 | PITR + zone-redundant HA for PostgreSQL | `postgres`: 35-day retention, `ZoneRedundant` HA | Geo backup is opt-in, see trade-offs |
 | No accidental destroy | `prevent_destroy` on vault, keys, storage, lake containers, PostgreSQL, Azure SQL, Event Hubs, Databricks | tflint `azurerm_resources_missing_prevent_destroy` |
