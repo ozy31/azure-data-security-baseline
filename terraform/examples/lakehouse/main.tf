@@ -4,6 +4,7 @@
 #   producers --Kafka/OAUTHBEARER--> Event Hubs --> raw zone (ADLS Gen2)
 #   Databricks (Unity Catalog, Access Connector) --> curated --> consumption
 #   consumption --> Azure SQL (serving) --> BI / apps
+#   Purview scans the lake: PII classification + lineage
 #
 # Like examples/complete it is validated in CI, not applied from this repo.
 
@@ -79,7 +80,7 @@ module "private_dns" {
   source = "../../modules/private-dns"
 
   resource_group_name = azurerm_resource_group.this.name
-  services            = ["vault", "blob", "dfs", "servicebus", "sql", "databricks"]
+  services            = ["vault", "blob", "dfs", "servicebus", "sql", "databricks", "purview"]
   vnet_ids            = { lakehouse = azurerm_virtual_network.this.id }
 }
 
@@ -119,8 +120,9 @@ module "data_lake" {
 
   zones = {
     raw = {
-      classification   = "confidential"
-      writer_group_ids = [var.ingestion_group_object_id]
+      classification    = "confidential"
+      writer_group_ids  = [var.ingestion_group_object_id]
+      delete_after_days = 7 # deleted once the curated copy is verified
     }
     curated = {
       classification   = "internal"
@@ -180,6 +182,20 @@ module "sql" {
   private_endpoint_subnet_id = azurerm_subnet.private_endpoints.id
   private_dns_zone_id        = module.private_dns.zone_ids["sql"]
   log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
+}
+
+# Classify: Purview scans the lake, finds PII and keeps the lineage that
+# erasure requests follow.
+module "purview" {
+  source = "../../modules/purview"
+
+  name                       = "pview-${var.prefix}"
+  location                   = var.location
+  resource_group_name        = azurerm_resource_group.this.name
+  private_endpoint_subnet_id = azurerm_subnet.private_endpoints.id
+  private_dns_zone_id        = module.private_dns.zone_ids["purview"]
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
+  scan_storage_account_ids   = { lake = module.lake_storage.id }
 }
 
 module "defender" {
