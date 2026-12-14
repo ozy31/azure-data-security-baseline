@@ -9,7 +9,7 @@ The baseline follows four steps: **Classify, Encrypt, Restrict, Monitor**.
 
 | Step | What this repo does |
 |---|---|
-| Classify | Zone labels on lake containers, Defender sensitive data discovery; PII handling in [docs/pii.md](docs/pii.md) |
+| Classify | Purview scanning (PII classification + lineage), zone labels on lake containers, Defender sensitive data discovery, retention per zone; PII handling in [docs/pii.md](docs/pii.md) |
 | Encrypt | TLS 1.2+, customer-managed keys (CMK) in Key Vault with automatic rotation, double encryption on storage |
 | Restrict | No public endpoints, no shared keys or SAS keys, no database passwords: Entra ID and managed identities only |
 | Monitor | Key Vault, blob, SQL and pgaudit logs in Log Analytics; KQL alerts; Defender for Cloud; policy compliance |
@@ -42,7 +42,7 @@ docs/
   threat-model.md    STRIDE on the data path, and what is still not covered
   pii.md             Classify, minimise, mask / hash / tokenise / encrypt, erasure and crypto-shredding
   data-flows.md      Step by step: a database query and a data lake read, with the control at each step
-  runbooks/          GDPR erasure: find every copy, DELETE + VACUUM, crypto-shred, prove it
+  runbooks/          GDPR erasure, suspected CMK compromise, storage mass-read alert
   adr/               Decisions: CMK, Entra-only auth, Policy rollout, crypto-shredding, hub-owned private DNS
 ```
 
