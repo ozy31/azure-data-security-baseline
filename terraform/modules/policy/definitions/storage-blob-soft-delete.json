@@ -1,0 +1,44 @@
+{
+  "displayName": "Blob services must keep deleted blobs (soft delete)",
+  "description": "Soft delete lets a deleted or overwritten blob be recovered within the retention window, after ransomware, a bad job or a mistaken delete.",
+  "mode": "All",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": {
+        "displayName": "Effect"
+      },
+      "allowedValues": [
+        "Audit",
+        "Deny",
+        "Disabled"
+      ],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        {
+          "field": "type",
+          "equals": "Microsoft.Storage/storageAccounts/blobServices"
+        },
+        {
+          "anyOf": [
+            {
+              "field": "Microsoft.Storage/storageAccounts/blobServices/deleteRetentionPolicy.enabled",
+              "exists": "false"
+            },
+            {
+              "field": "Microsoft.Storage/storageAccounts/blobServices/deleteRetentionPolicy.enabled",
+              "notEquals": "true"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "effect": "[parameters('effect')]"
+    }
+  }
+}
