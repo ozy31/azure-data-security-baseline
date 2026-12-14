@@ -4,14 +4,14 @@ variable "resource_group_name" {
 }
 
 variable "services" {
-  description = "Data services that need a zone: vault, blob, dfs, servicebus, sql, postgres, databricks."
+  description = "Data services that need a zone: vault, blob, dfs, servicebus, sql, postgres, databricks, purview."
   type        = list(string)
 
   validation {
     condition = alltrue([
-      for s in var.services : contains(["vault", "blob", "dfs", "servicebus", "sql", "postgres", "databricks"], s)
+      for s in var.services : contains(["vault", "blob", "dfs", "servicebus", "sql", "postgres", "databricks", "purview"], s)
     ])
-    error_message = "Unknown service. Allowed: vault, blob, dfs, servicebus, sql, postgres, databricks."
+    error_message = "Unknown service. Allowed: vault, blob, dfs, servicebus, sql, postgres, databricks, purview."
   }
 }
 

@@ -19,6 +19,7 @@ locals {
     sql        = "privatelink.database.windows.net"
     postgres   = "privatelink.postgres.database.azure.com"
     databricks = "privatelink.azuredatabricks.net"
+    purview    = "privatelink.purview.azure.com"
   }
 
   zones = { for k in var.services : k => local.zone_names[k] }
