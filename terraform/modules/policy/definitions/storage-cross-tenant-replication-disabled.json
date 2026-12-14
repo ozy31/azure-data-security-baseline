@@ -1,0 +1,44 @@
+{
+  "displayName": "Storage accounts must block cross-tenant object replication",
+  "description": "Object replication to a storage account in another Entra tenant copies data out of the organisation's control without any data-plane read showing in logs.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": {
+        "displayName": "Effect"
+      },
+      "allowedValues": [
+        "Audit",
+        "Deny",
+        "Disabled"
+      ],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        {
+          "field": "type",
+          "equals": "Microsoft.Storage/storageAccounts"
+        },
+        {
+          "anyOf": [
+            {
+              "field": "Microsoft.Storage/storageAccounts/allowCrossTenantReplication",
+              "exists": "false"
+            },
+            {
+              "field": "Microsoft.Storage/storageAccounts/allowCrossTenantReplication",
+              "notEquals": "false"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "effect": "[parameters('effect')]"
+    }
+  }
+}
