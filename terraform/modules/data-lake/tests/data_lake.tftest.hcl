@@ -42,3 +42,48 @@ run "rejects_unknown_classification" {
 
   expect_failures = [var.zones]
 }
+
+run "no_lifecycle_policy_without_retention" {
+  command = plan
+
+  assert {
+    condition     = length(azurerm_storage_management_policy.retention) == 0
+    error_message = "No retention set means no lifecycle policy."
+  }
+}
+
+run "raw_is_deleted_after_its_retention" {
+  command = plan
+
+  variables {
+    zones = {
+      raw     = { classification = "confidential", delete_after_days = 7 }
+      curated = { classification = "internal" }
+    }
+  }
+
+  assert {
+    condition     = length(azurerm_storage_management_policy.retention[0].rule) == 1
+    error_message = "Only zones with a retention get a rule."
+  }
+
+  assert {
+    condition     = azurerm_storage_management_policy.retention[0].rule[0].filters[0].prefix_match == toset(["raw/"])
+    error_message = "The rule is scoped to the raw container."
+  }
+
+  assert {
+    condition     = azurerm_storage_management_policy.retention[0].rule[0].actions[0].base_blob[0].delete_after_days_since_modification_greater_than == 7
+    error_message = "Raw files are deleted after 7 days."
+  }
+}
+
+run "rejects_zero_retention" {
+  command = plan
+
+  variables {
+    zones = { raw = { classification = "confidential", delete_after_days = 0 } }
+  }
+
+  expect_failures = [var.zones]
+}
