@@ -48,6 +48,44 @@ resource "azurerm_role_assignment" "zone" {
   principal_type       = "Group"
 }
 
+# Retention per zone. Keeping data longer than needed is a GDPR finding of its
+# own (storage limitation), and every extra copy of raw PII widens what an
+# erasure request has to reach. Typical: raw is deleted a few days after the
+# curated copy is verified; curated and consumption follow legal retention.
+#
+# An account has exactly one management policy. If another module also
+# manages lifecycle rules on this account, merge them here instead.
+locals {
+  retention_zones = { for k, z in var.zones : k => z.delete_after_days if z.delete_after_days != null }
+}
+
+resource "azurerm_storage_management_policy" "retention" {
+  count = length(local.retention_zones) > 0 ? 1 : 0
+
+  storage_account_id = var.storage_account_id
+
+  dynamic "rule" {
+    for_each = local.retention_zones
+    content {
+      name    = "delete-${rule.key}"
+      enabled = true
+
+      filters {
+        prefix_match = ["${rule.key}/"]
+        blob_types   = ["blockBlob"]
+      }
+
+      actions {
+        base_blob {
+          delete_after_days_since_modification_greater_than = rule.value
+        }
+      }
+    }
+  }
+
+  depends_on = [azurerm_storage_container.zone]
+}
+
 # Folder-level access with POSIX ACLs.
 #
 # RBAC is checked first: if a group already has a data role on the container,

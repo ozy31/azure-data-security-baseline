@@ -6,9 +6,10 @@ variable "storage_account_id" {
 variable "zones" {
   description = "One container per zone. Groups are Entra object IDs; access is granted at container scope only."
   type = map(object({
-    classification   = string
-    reader_group_ids = optional(list(string), [])
-    writer_group_ids = optional(list(string), [])
+    classification    = string
+    reader_group_ids  = optional(list(string), [])
+    writer_group_ids  = optional(list(string), [])
+    delete_after_days = optional(number)
   }))
 
   default = {
@@ -20,6 +21,11 @@ variable "zones" {
   validation {
     condition     = alltrue([for z in values(var.zones) : contains(["public", "internal", "confidential", "restricted"], z.classification)])
     error_message = "classification must be public, internal, confidential or restricted."
+  }
+
+  validation {
+    condition     = alltrue([for z in values(var.zones) : z.delete_after_days == null ? true : z.delete_after_days >= 1])
+    error_message = "delete_after_days must be at least 1, or null to keep data."
   }
 
   validation {
