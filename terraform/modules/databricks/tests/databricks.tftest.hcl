@@ -76,3 +76,31 @@ run "subnets_are_delegated" {
     error_message = "Container subnet is delegated to Databricks."
   }
 }
+
+run "cmk_is_opt_in" {
+  command = plan
+
+  assert {
+    condition     = azurerm_databricks_workspace.this.managed_disk_cmk_key_vault_key_id == null
+    error_message = "Without a key, managed disks use platform keys."
+  }
+}
+
+run "managed_disk_cmk_follows_rotation" {
+  command = plan
+
+  variables {
+    managed_disk_cmk_key_id     = "https://kv-demo.vault.azure.net/keys/dbw-disk-cmk/0123456789abcdef0123456789abcdef"
+    managed_services_cmk_key_id = "https://kv-demo.vault.azure.net/keys/dbw-services-cmk/0123456789abcdef0123456789abcdef"
+  }
+
+  assert {
+    condition     = azurerm_databricks_workspace.this.managed_disk_cmk_rotation_to_latest_version_enabled == true
+    error_message = "Cluster disks move to the newest key version on rotation."
+  }
+
+  assert {
+    condition     = azurerm_databricks_workspace.this.managed_services_cmk_key_vault_key_id == var.managed_services_cmk_key_id
+    error_message = "Notebooks, secrets and queries in the control plane use the CMK."
+  }
+}
