@@ -91,3 +91,17 @@ run "rejects_versionless_key_id" {
 
   expect_failures = [var.cmk_key_id]
 }
+
+run "defender_alerts_reach_account_admins" {
+  command = plan
+
+  assert {
+    condition     = azurerm_mssql_server_security_alert_policy.this.state == "Enabled"
+    error_message = "Defender for SQL alerting is on."
+  }
+
+  assert {
+    condition     = azurerm_mssql_server_security_alert_policy.this.email_account_admins_enabled == true
+    error_message = "Alerts also go to subscription admins (azurerm 5 field name)."
+  }
+}
