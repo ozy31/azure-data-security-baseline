@@ -38,6 +38,11 @@ run "secure_defaults" {
   }
 
   assert {
+    condition     = azurerm_storage_account.this.sftp_enabled == false
+    error_message = "The SFTP endpoint stays off (matches policy storage-sftp-disabled)."
+  }
+
+  assert {
     condition     = length(azurerm_private_endpoint.dfs) == 0
     error_message = "A flat-namespace account needs no dfs endpoint."
   }

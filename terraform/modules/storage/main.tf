@@ -50,6 +50,7 @@ resource "azurerm_storage_account" "this" {
   allow_nested_items_to_be_public  = false
   cross_tenant_replication_enabled = false
   local_user_enabled               = false # SFTP / local users authenticate with passwords or SSH keys, outside Entra ID
+  sftp_enabled                     = false # no second protocol endpoint; data moves over HTTPS with Entra ID tokens
 
   network_rules {
     default_action = "Deny"
