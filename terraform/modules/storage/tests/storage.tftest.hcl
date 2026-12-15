@@ -23,7 +23,7 @@ run "secure_defaults" {
   }
 
   assert {
-    condition     = azurerm_storage_account.this.public_network_access_enabled == false
+    condition     = azurerm_storage_account.this.public_network_access == "Disabled"
     error_message = "Public network access must stay disabled."
   }
 

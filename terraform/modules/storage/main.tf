@@ -29,6 +29,7 @@ resource "azurerm_role_assignment" "cmk_crypto_user" {
 
 resource "azurerm_storage_account" "this" {
   # checkov:skip=CKV_AZURE_33: blob-only account, queue service is not used; blob audit logs go to Log Analytics via diagnostic settings
+  # checkov:skip=CKV_AZURE_59: Checkov 3.4.14 reads the deprecated public_network_access_enabled; public_network_access = "Disabled" is enforced by CKV2_DSB_1 in .checkov/
   name                     = var.name
   location                 = var.location
   resource_group_name      = var.resource_group_name
@@ -45,7 +46,7 @@ resource "azurerm_storage_account" "this" {
   # Restrict
   shared_access_key_enabled        = false
   default_to_oauth_authentication  = true
-  public_network_access_enabled    = false
+  public_network_access            = "Disabled"
   allow_nested_items_to_be_public  = false
   cross_tenant_replication_enabled = false
   local_user_enabled               = false # SFTP / local users authenticate with passwords or SSH keys, outside Entra ID
