@@ -35,6 +35,7 @@ enforced (policy) and where it is checked before merge (CI).
 | No public endpoint on PostgreSQL | `postgres`: private access (delegated subnet) | `postgres-flex-public-network-disabled` | Checkov |
 | No shared keys on storage | `storage`: `shared_access_key_enabled = false`, OAuth default | `storage-shared-key-disabled` | Checkov |
 | No local users (SFTP) on storage | `storage`: `local_user_enabled = false` | `storage-local-users-disabled` | Checkov |
+| No SFTP endpoint on storage | `storage`: `sftp_enabled = false` | `storage-sftp-disabled` | Tests: `storage` |
 | No anonymous blob access | `storage`: `allow_nested_items_to_be_public = false` | `storage-blob-public-access-disabled` | Checkov |
 | No replication to other tenants | `storage`: `cross_tenant_replication_enabled = false` | `storage-cross-tenant-replication-disabled` | Checkov |
 | Lake access per zone, groups only | `data-lake`: Reader / Contributor at container scope for Entra groups | – | – |
@@ -44,7 +45,7 @@ enforced (policy) and where it is checked before merge (CI).
 | No SAS keys on Event Hubs (Kafka) | `event-hubs`: `local_authentication_enabled = false`; Kafka clients use SASL OAUTHBEARER with managed identities | `eventhub-local-auth-disabled` | – |
 | Topic-level access on Event Hubs | `event-hubs`: Data Sender / Data Receiver scoped to one event hub | – | – |
 | No public endpoint on Event Hubs | `event-hubs`: public access off, network rules `Deny`, private endpoint | `eventhub-public-network-disabled` | – |
-| Private endpoints resolve privately | `private-dns`: one privatelink zone per service, linked to every VNet, no auto-registration | – | Tests: `private-dns` |
+| Private endpoints resolve privately | `private-dns`: one privatelink zone per service, linked to every VNet, no auto-registration, strict NXDOMAIN by default (`resolution_policy`) | – | Tests: `private-dns` |
 | Databricks without public surface | `databricks`: VNet injection, no public IP (Secure Cluster Connectivity), front-end private endpoint, public access off | `databricks-no-public-ip`, `databricks-public-network-disabled`, `databricks-premium-sku` | Checkov |
 | No storage keys in notebooks | `databricks`: Access Connector (managed identity) with Data Contributor on lake containers only | – | – |
 | No passwords on PostgreSQL | `postgres`: Entra ID auth only, Entra group as admin | `postgres-flex-password-auth-disabled` | – |
@@ -88,3 +89,5 @@ enforced (policy) and where it is checked before merge (CI).
 | CKV2_AZURE_48 Databricks DBFS root CMK | Business data is stored in our ADLS Gen2 account (CMK) through Unity Catalog; the DBFS root should hold no data and has double encryption. |
 | CKV_AZURE_20 security contact phone | Alerts go to a shared mailbox and Sentinel; the on-call rota lives in the paging tool. |
 | CKV2_AZURE_21 blob read logging (per container) | Blob audit logs are enabled once per account in the `storage` module; Checkov looks for them on each container. |
+| CKV_AZURE_59 storage public access | Checkov 3.4.14 reads the deprecated `public_network_access_enabled`. The azurerm 5 field `public_network_access = "Disabled"` is enforced by custom check CKV2_DSB_1 (`.checkov/`). |
+| CKV_AZURE_27 SQL alerts to admins | Checkov 3.4.14 reads the removed `email_account_admins`. The azurerm 5 field `email_account_admins_enabled` is enforced by custom check CKV2_DSB_2 (`.checkov/`). |
