@@ -1,0 +1,13 @@
+# azurerm 5 renamed email_account_admins to email_account_admins_enabled;
+# Checkov 3.4.14's CKV_AZURE_27 still reads the old name.
+metadata:
+  id: "CKV2_DSB_2"
+  name: "SQL security alert policy notifies account admins (azurerm 5)"
+  category: "LOGGING"
+definition:
+  cond_type: attribute
+  resource_types:
+    - azurerm_mssql_server_security_alert_policy
+  attribute: email_account_admins_enabled
+  operator: equals
+  value: true

@@ -19,7 +19,7 @@ lint:
 	@for d in $(DIRS); do tflint --chdir=$$d --config=$(CURDIR)/.tflint.hcl || exit 1; done
 
 scan:
-	checkov -d terraform --framework terraform --quiet --compact
+	checkov -d terraform --framework terraform --external-checks-dir .checkov --quiet --compact
 
 coverage:
 	./hack/check-matrix.sh

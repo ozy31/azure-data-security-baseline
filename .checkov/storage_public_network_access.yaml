@@ -1,0 +1,13 @@
+# Checkov 3.4.14 only knows public_network_access_enabled, which azurerm 5
+# deprecates in favour of public_network_access. This check reads the new field.
+metadata:
+  id: "CKV2_DSB_1"
+  name: "Storage accounts set public_network_access = Disabled (azurerm 5)"
+  category: "NETWORKING"
+definition:
+  cond_type: attribute
+  resource_types:
+    - azurerm_storage_account
+  attribute: public_network_access
+  operator: equals
+  value: Disabled

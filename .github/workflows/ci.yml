@@ -76,7 +76,7 @@ jobs:
       - name: checkov (pinned version)
         run: |
           pip install "checkov==3.4.14"
-          checkov -d terraform --framework terraform --quiet --compact
+          checkov -d terraform --framework terraform --external-checks-dir .checkov --quiet --compact
 
   coverage:
     name: every module is in CI
