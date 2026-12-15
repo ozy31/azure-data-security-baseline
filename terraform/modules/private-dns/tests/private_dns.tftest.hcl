@@ -44,3 +44,35 @@ run "rejects_unknown_service" {
 
   expect_failures = [var.services]
 }
+
+run "links_reference_the_zone_by_id_with_strict_resolution" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for l in azurerm_private_dns_zone_virtual_network_link.this : l.resolution_policy == "Default"])
+    error_message = "Links default to strict NXDOMAIN for missing privatelink records."
+  }
+}
+
+run "nxdomain_redirect_can_be_enabled" {
+  command = plan
+
+  variables {
+    resolution_policy = "NxDomainRedirect"
+  }
+
+  assert {
+    condition     = alltrue([for l in azurerm_private_dns_zone_virtual_network_link.this : l.resolution_policy == "NxDomainRedirect"])
+    error_message = "The chosen resolution policy is applied to every link."
+  }
+}
+
+run "rejects_unknown_resolution_policy" {
+  command = plan
+
+  variables {
+    resolution_policy = "Fallback"
+  }
+
+  expect_failures = [var.resolution_policy]
+}
