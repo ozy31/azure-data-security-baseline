@@ -24,6 +24,7 @@ scan:
 coverage:
 	./hack/check-matrix.sh
 	./hack/check-docs.sh
+	./hack/check-provider-pins.sh
 
 # Needs `az login`. Confirms every policy alias exists in Azure.
 aliases:
