@@ -158,3 +158,15 @@ payments or audit trails.
 The DBFS root is treated as scratch space. Tables are external or managed
 tables on our own lake containers, reached through the Access Connector's
 managed identity.
+
+## When Checkov lags the provider
+
+| | Pin azurerm until Checkov catches up | Skip the check | Skip + custom check (chosen) |
+|---|---|---|---|
+| Provider fixes and features | Delayed | Current | Current |
+| Control coverage | Kept | **Lost** silently | Kept, on the new field |
+| Maintenance | Grows with every release skipped | None, until an audit asks | One small YAML file, removed later |
+
+After azurerm 5, CKV_AZURE_59 and CKV_AZURE_27 read argument names that no
+longer exist. The inline skip says why, and `.checkov/` holds the replacement
+check. See [ADR 0006](adr/0006-provider-major-upgrades.md).
