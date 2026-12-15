@@ -1,0 +1,22 @@
+{
+  "displayName": "Storage accounts must disable the SFTP endpoint",
+  "description": "SFTP opens a second protocol endpoint on the account, authenticated by local users rather than Entra ID. Data moves over HTTPS with Entra ID tokens only.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+        { "field": "Microsoft.Storage/storageAccounts/isSftpEnabled", "equals": "true" }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}

@@ -31,7 +31,7 @@ terraform/
     private-dns/ privatelink zones per data service, linked to every VNet
     customer-keys/ one key per customer, for GDPR erasure by crypto-shredding
     purview/     Purview account: private, read-only scanner identity, PII classification + lineage
-    policy/      23 custom policy definitions + initiative, assigned with Audit first
+    policy/      24 custom policy definitions + initiative, assigned with Audit first
   examples/
     complete/    Key Vault, storage, PostgreSQL and policy in one spoke, with private DNS and NSGs
     lakehouse/   Event Hubs -> ADLS Gen2 zones -> Databricks -> Azure SQL, all private
