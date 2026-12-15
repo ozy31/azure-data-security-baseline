@@ -30,7 +30,7 @@ resource "azurerm_policy_definition" "this" {
   metadata = jsonencode({ category = "Data Security", version = "1.0.0" })
 }
 
-resource "azurerm_policy_set_definition" "data_security" {
+resource "azurerm_management_group_policy_set_definition" "data_security" {
   name                = "data-security-baseline"
   policy_type         = "Custom"
   display_name        = "Data security baseline"
@@ -59,7 +59,7 @@ resource "azurerm_management_group_policy_assignment" "data_security" {
   name                 = "data-security"
   display_name         = "Data security baseline (${var.effect})"
   management_group_id  = var.management_group_id
-  policy_definition_id = azurerm_policy_set_definition.data_security.id
+  policy_definition_id = azurerm_management_group_policy_set_definition.data_security.id
   enforce              = true
 
   parameters = jsonencode({ effect = { value = var.effect } })

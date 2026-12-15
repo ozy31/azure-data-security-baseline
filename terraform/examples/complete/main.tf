@@ -68,10 +68,9 @@ resource "azurerm_private_dns_zone" "zones" {
 resource "azurerm_private_dns_zone_virtual_network_link" "links" {
   for_each = azurerm_private_dns_zone.zones
 
-  name                  = "link-${azurerm_virtual_network.this.name}"
-  resource_group_name   = azurerm_resource_group.this.name
-  private_dns_zone_name = each.value.name
-  virtual_network_id    = azurerm_virtual_network.this.id
+  name                = "link-${azurerm_virtual_network.this.name}"
+  private_dns_zone_id = each.value.id
+  virtual_network_id  = azurerm_virtual_network.this.id
 }
 
 module "key_vault" {

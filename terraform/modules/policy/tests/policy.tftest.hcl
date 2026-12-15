@@ -15,7 +15,7 @@ run "every_definition_file_is_in_the_initiative" {
   }
 
   assert {
-    condition     = length(azurerm_policy_set_definition.data_security.policy_definition_reference) == length(azurerm_policy_definition.this)
+    condition     = length(azurerm_management_group_policy_set_definition.data_security.policy_definition_reference) == length(azurerm_policy_definition.this)
     error_message = "Every definition is referenced by the initiative."
   }
 

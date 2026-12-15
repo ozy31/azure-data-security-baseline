@@ -146,9 +146,10 @@ resource "azurerm_monitor_diagnostic_setting" "audit" {
 # data exfiltration. Billing is enabled per subscription (see modules/defender).
 resource "azurerm_mssql_server_security_alert_policy" "this" {
   # checkov:skip=CKV_AZURE_26: alerts are routed through Defender for Cloud security contacts and Log Analytics, not per-server email lists
-  resource_group_name  = var.resource_group_name
-  server_name          = azurerm_mssql_server.this.name
-  state                = "Enabled"
-  email_account_admins = true
-  email_addresses      = var.security_alert_emails
+  # checkov:skip=CKV_AZURE_27: Checkov 3.4.14 reads the azurerm 4 name email_account_admins; the azurerm 5 field email_account_admins_enabled is set below and checked by CKV2_DSB_2 in .checkov/
+  resource_group_name          = var.resource_group_name
+  server_name                  = azurerm_mssql_server.this.name
+  state                        = "Enabled"
+  email_account_admins_enabled = true
+  email_addresses              = var.security_alert_emails
 }
