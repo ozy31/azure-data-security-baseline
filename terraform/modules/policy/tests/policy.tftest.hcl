@@ -48,3 +48,17 @@ run "rejects_unknown_effect" {
 
   expect_failures = [var.effect]
 }
+
+run "initiative_is_scoped_to_the_management_group" {
+  command = plan
+
+  assert {
+    condition     = azurerm_management_group_policy_set_definition.data_security.management_group_id == var.management_group_id
+    error_message = "The initiative lives at the management group, so every subscription below inherits it."
+  }
+
+  assert {
+    condition     = alltrue([for d in azurerm_policy_definition.this : d.management_group_id == var.management_group_id])
+    error_message = "Definitions sit at the same scope as the initiative that references them."
+  }
+}
