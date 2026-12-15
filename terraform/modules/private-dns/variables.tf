@@ -20,6 +20,17 @@ variable "vnet_ids" {
   type        = map(string)
 }
 
+variable "resolution_policy" {
+  description = "Default (NXDOMAIN when a record is missing) or NxDomainRedirect (fall back to public DNS)."
+  type        = string
+  default     = "Default"
+
+  validation {
+    condition     = contains(["Default", "NxDomainRedirect"], var.resolution_policy)
+    error_message = "resolution_policy must be Default or NxDomainRedirect."
+  }
+}
+
 variable "tags" {
   type    = map(string)
   default = {}

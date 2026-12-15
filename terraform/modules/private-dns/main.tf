@@ -8,6 +8,11 @@
 #
 # Auto-registration stays off: these zones hold only endpoint records, written
 # by private_dns_zone_group on each private endpoint.
+#
+# Resolution policy: "Default" returns NXDOMAIN when a privatelink zone has no
+# record for a name. "NxDomainRedirect" falls back to public DNS instead, which
+# a hub needs when it also reaches another tenant's resource over its public
+# endpoint: without it, that name stops resolving the moment the zone exists.
 
 locals {
   # Zone names per data service, so callers ask for "blob", not for the FQDN.
@@ -50,5 +55,6 @@ resource "azurerm_private_dns_zone_virtual_network_link" "this" {
   private_dns_zone_id  = azurerm_private_dns_zone.this[each.value.zone].id
   virtual_network_id   = each.value.vnet_id
   registration_enabled = false
+  resolution_policy    = var.resolution_policy
   tags                 = var.tags
 }
