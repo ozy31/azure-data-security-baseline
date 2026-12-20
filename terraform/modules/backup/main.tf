@@ -103,3 +103,51 @@ resource "azurerm_data_protection_backup_instance_blob_storage" "this" {
 
   depends_on = [azurerm_role_assignment.blob_backup]
 }
+
+# PostgreSQL: the server keeps 35 days of PITR, but it goes with the server.
+# Weekly long-term copies go to the vault.
+resource "azurerm_data_protection_backup_policy_postgresql_flexible_server" "this" {
+  count = length(var.postgres_backups) > 0 ? 1 : 0
+
+  name                            = "${var.name}-psql"
+  vault_id                        = azurerm_data_protection_backup_vault.this.id
+  backup_repeating_time_intervals = ["R/2026-01-04T02:00:00+00:00/P1W"]
+  time_zone                       = "UTC"
+
+  default_retention_rule {
+    life_cycle {
+      data_store_type = "VaultStore"
+      duration        = var.postgres_vault_retention
+    }
+  }
+}
+
+# Two grants, both read-only on the data: the backup role on the server and
+# Reader on its resource group, which the backup service needs to discover it.
+resource "azurerm_role_assignment" "postgres_backup" {
+  for_each = var.postgres_backups
+
+  scope                = each.value.server_id
+  role_definition_name = "PostgreSQL Flexible Server Long Term Retention Backup Role"
+  principal_id         = azurerm_data_protection_backup_vault.this.identity[0].principal_id
+}
+
+resource "azurerm_role_assignment" "postgres_rg_reader" {
+  for_each = var.postgres_backups
+
+  scope                = each.value.resource_group_id
+  role_definition_name = "Reader"
+  principal_id         = azurerm_data_protection_backup_vault.this.identity[0].principal_id
+}
+
+resource "azurerm_data_protection_backup_instance_postgresql_flexible_server" "this" {
+  for_each = var.postgres_backups
+
+  name             = "${var.name}-${each.key}"
+  location         = var.location
+  vault_id         = azurerm_data_protection_backup_vault.this.id
+  server_id        = each.value.server_id
+  backup_policy_id = azurerm_data_protection_backup_policy_postgresql_flexible_server.this[0].id
+
+  depends_on = [azurerm_role_assignment.postgres_backup, azurerm_role_assignment.postgres_rg_reader]
+}

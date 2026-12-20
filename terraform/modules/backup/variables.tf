@@ -74,6 +74,21 @@ variable "blob_vault_retention" {
   default     = "P90D"
 }
 
+variable "postgres_backups" {
+  description = "PostgreSQL Flexible Servers for long-term retention, keyed by a short name."
+  type = map(object({
+    server_id         = string
+    resource_group_id = string
+  }))
+  default = {}
+}
+
+variable "postgres_vault_retention" {
+  description = "How long weekly PostgreSQL backups stay in the vault, ISO 8601. PITR in the server covers the last 35 days."
+  type        = string
+  default     = "P12M"
+}
+
 variable "log_analytics_workspace_id" {
   type = string
 }
