@@ -29,6 +29,7 @@ jobs:
           - terraform/modules/private-dns
           - terraform/modules/customer-keys
           - terraform/modules/purview
+          - terraform/modules/backup
           - terraform/examples/complete
           - terraform/examples/lakehouse
     steps:

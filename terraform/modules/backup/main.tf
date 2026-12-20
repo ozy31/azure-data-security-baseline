@@ -1,0 +1,52 @@
+# Backup vault for sensitive data: the Recover step that survives ransomware.
+#
+# Versioning, soft delete and PITR in the data services protect against
+# mistakes. They do not protect against someone with owner rights on the
+# storage account or the server, because that person can delete the
+# resource and its built-in backups together. A separate vault with
+# immutability and soft delete keeps a copy that the same identity cannot
+# remove early.
+#
+# Controls:
+#   Recover  - immutable vault (Unlocked, then Locked), soft delete that
+#              cannot be skipped, geo-redundant copies by default
+#   Monitor  - backup jobs, policies and protected items to Log Analytics
+
+resource "azurerm_data_protection_backup_vault" "this" {
+  name                = var.name
+  location            = var.location
+  resource_group_name = var.resource_group_name
+  datastore_type      = "VaultStore"
+  redundancy          = var.redundancy
+
+  # Restore into the paired region when the primary is down. Only possible
+  # with geo-redundant storage.
+  cross_region_restore_enabled = var.redundancy == "GeoRedundant"
+
+  immutability               = var.immutability
+  soft_delete                = "On"
+  retention_duration_in_days = var.soft_delete_days
+
+  alerts_for_all_job_failures_enabled = true
+
+  # The vault reads the protected resources and the CMK as itself: no keys.
+  identity {
+    type = "SystemAssigned"
+  }
+
+  tags = var.tags
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "azurerm_monitor_diagnostic_setting" "vault" {
+  name                       = "logs-to-law"
+  target_resource_id         = azurerm_data_protection_backup_vault.this.id
+  log_analytics_workspace_id = var.log_analytics_workspace_id
+
+  enabled_log {
+    category_group = "allLogs"
+  }
+}
