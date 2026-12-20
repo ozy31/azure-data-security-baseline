@@ -122,6 +122,10 @@ resource "azurerm_storage_container" "records" {
   name                  = "records"
   storage_account_id    = module.storage.id
   container_access_type = "private"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # Copies of the storage and database data that an owner of those resources
