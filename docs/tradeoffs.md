@@ -103,6 +103,35 @@ owner, which is what stops ransomware. It also means a wrong retention period is
 permanent and you pay for it. The module starts **unlocked**; lock it after the
 retention period is agreed.
 
+### Built-in backups vs a separate backup vault
+
+| | Built-in (versioning, soft delete, PITR) | Backup vault |
+|---|---|---|
+| Restore speed | Minutes, in place | Hours, to a new target |
+| Survives deleting the resource | No | Yes |
+| Survives an owner of the resource | No | Yes, while immutability and soft delete hold |
+| Cost | Included or small | One more copy, geo-replicated |
+
+Built-in recovery handles mistakes; the vault handles an attacker with owner
+rights. This repo uses both: built-in for the everyday restore, the vault for
+the day the resource itself cannot be trusted (ADR 0007).
+
+### Operational vs vaulted blob backup
+
+Operational backup is point-in-time restore inside the account: cheap and
+fast, but it lives in the account and goes with it. Vaulted backup copies the
+selected containers to the vault on a schedule. The module turns on both:
+30 days operational for quick fixes, 90 days vaulted for disasters. Only
+containers listed in `container_names` are vaulted, so new containers are a
+conscious choice, not a silent gap.
+
+### Backup vault immutability: Unlocked vs Locked
+
+Same logic as storage WORM above, with one difference: a locked vault also
+blocks lowering soft delete and stopping protection with data deletion. The
+module rejects `Disabled` outright and starts `Unlocked`; lock it after the
+first restore drill has proven the retention periods are right.
+
 ## Enforcement
 
 ### Azure Policy Deny vs Audit vs DeployIfNotExists
