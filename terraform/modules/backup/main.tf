@@ -8,6 +8,8 @@
 # remove early.
 #
 # Controls:
+#   Encrypt  - backup data encrypted with a CMK from Key Vault (versionless
+#              key, so rotation is automatic), not only the platform key
 #   Recover  - immutable vault (Unlocked, then Locked), soft delete that
 #              cannot be skipped, geo-redundant copies by default
 #   Monitor  - backup jobs, policies and protected items to Log Analytics
@@ -39,6 +41,22 @@ resource "azurerm_data_protection_backup_vault" "this" {
   lifecycle {
     prevent_destroy = true
   }
+}
+
+# Least privilege: the vault identity can only wrap/unwrap with keys in this
+# Key Vault. Backups are copies of the data, so they get the same CMK
+# treatment as the data itself (docs/adr/0001-customer-managed-keys.md).
+resource "azurerm_role_assignment" "cmk_crypto_user" {
+  scope                = var.key_vault_id
+  role_definition_name = "Key Vault Crypto Service Encryption User"
+  principal_id         = azurerm_data_protection_backup_vault.this.identity[0].principal_id
+}
+
+resource "azurerm_data_protection_backup_vault_customer_managed_key" "this" {
+  data_protection_backup_vault_id = azurerm_data_protection_backup_vault.this.id
+  key_vault_key_id                = var.cmk_versionless_key_id
+
+  depends_on = [azurerm_role_assignment.cmk_crypto_user]
 }
 
 resource "azurerm_monitor_diagnostic_setting" "vault" {

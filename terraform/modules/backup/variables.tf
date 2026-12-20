@@ -43,6 +43,16 @@ variable "soft_delete_days" {
   }
 }
 
+variable "key_vault_id" {
+  description = "Vault that holds the backup CMK. The vault identity gets Crypto Service Encryption User on it."
+  type        = string
+}
+
+variable "cmk_versionless_key_id" {
+  description = "Versionless key ID, so rotation needs no change here."
+  type        = string
+}
+
 variable "log_analytics_workspace_id" {
   type = string
 }
