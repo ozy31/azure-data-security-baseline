@@ -1,0 +1,27 @@
+{
+  "displayName": "Backup vaults must encrypt with a customer-managed key",
+  "description": "Backups are copies of sensitive data and get the same CMK as the data, so revoking the key also makes the copies unreadable (crypto-shredding, ADR 0004).",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.DataProtection/backupVaults" },
+        {
+          "anyOf": [
+            { "field": "Microsoft.DataProtection/backupVaults/securitySettings.encryptionSettings.state", "exists": "false" },
+            { "field": "Microsoft.DataProtection/backupVaults/securitySettings.encryptionSettings.state", "equals": "Disabled" }
+          ]
+        }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}
