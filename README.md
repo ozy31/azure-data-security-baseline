@@ -43,7 +43,7 @@ docs/
   threat-model.md    STRIDE on the data path, and what is still not covered
   pii.md             Classify, minimise, mask / hash / tokenise / encrypt, erasure and crypto-shredding
   data-flows.md      Step by step: a database query and a data lake read, with the control at each step
-  runbooks/          GDPR erasure, suspected CMK compromise, storage mass-read alert, provider upgrade
+  runbooks/          GDPR erasure, suspected CMK compromise, storage mass-read alert, provider upgrade, restore from the backup vault
   adr/               Decisions: CMK, Entra-only auth, Policy rollout, crypto-shredding, hub-owned private DNS, provider major upgrades
 ```
 
