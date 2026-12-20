@@ -68,3 +68,38 @@ resource "azurerm_monitor_diagnostic_setting" "vault" {
     category_group = "allLogs"
   }
 }
+
+# Blob: operational backup restores inside the account (fast, but deleted
+# with the account); the vaulted copy lives here and survives that.
+resource "azurerm_data_protection_backup_policy_blob_storage" "this" {
+  count = length(var.blob_backups) > 0 ? 1 : 0
+
+  name                                   = "${var.name}-blob"
+  vault_id                               = azurerm_data_protection_backup_vault.this.id
+  operational_default_retention_duration = var.blob_operational_retention
+  vault_default_retention_duration       = var.blob_vault_retention
+  backup_repeating_time_intervals        = ["R/2026-01-01T02:00:00+00:00/P1D"]
+  time_zone                              = "UTC"
+}
+
+# The vault reads blobs as itself: shared keys are off on every account.
+resource "azurerm_role_assignment" "blob_backup" {
+  for_each = var.blob_backups
+
+  scope                = each.value.storage_account_id
+  role_definition_name = "Storage Account Backup Contributor"
+  principal_id         = azurerm_data_protection_backup_vault.this.identity[0].principal_id
+}
+
+resource "azurerm_data_protection_backup_instance_blob_storage" "this" {
+  for_each = var.blob_backups
+
+  name                            = "${var.name}-${each.key}"
+  location                        = var.location
+  vault_id                        = azurerm_data_protection_backup_vault.this.id
+  storage_account_id              = each.value.storage_account_id
+  storage_account_container_names = each.value.container_names
+  backup_policy_id                = azurerm_data_protection_backup_policy_blob_storage.this[0].id
+
+  depends_on = [azurerm_role_assignment.blob_backup]
+}

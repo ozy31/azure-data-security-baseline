@@ -53,6 +53,27 @@ variable "cmk_versionless_key_id" {
   type        = string
 }
 
+variable "blob_backups" {
+  description = "Storage accounts to back up, keyed by a short name, with the containers to copy into the vault."
+  type = map(object({
+    storage_account_id = string
+    container_names    = list(string)
+  }))
+  default = {}
+}
+
+variable "blob_operational_retention" {
+  description = "Operational backup (point-in-time restore inside the account), ISO 8601."
+  type        = string
+  default     = "P30D"
+}
+
+variable "blob_vault_retention" {
+  description = "Vaulted copy, kept in the immutable vault, ISO 8601."
+  type        = string
+  default     = "P90D"
+}
+
 variable "log_analytics_workspace_id" {
   type = string
 }
