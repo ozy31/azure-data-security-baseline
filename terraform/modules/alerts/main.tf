@@ -113,6 +113,20 @@ locals {
       KQL
     }
 
+    # Ransomware operators remove backups before they encrypt. Stopping
+    # protection, deleting a policy or changing vault settings (immutability,
+    # soft delete) outside the pipeline is the warning sign.
+    "backup-protection-change" = {
+      description = "Backup protection was removed or backup vault settings changed."
+      severity    = 1
+      threshold   = 0
+      query       = <<-KQL
+        AzureActivity
+        | where OperationNameValue in~ ("MICROSOFT.DATAPROTECTION/BACKUPVAULTS/BACKUPINSTANCES/DELETE", "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/BACKUPPOLICIES/DELETE", "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE", "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/WRITE")
+        | where ActivityStatusValue == "Success"
+      KQL
+    }
+
     # Deleting a diagnostic setting blinds every rule above. An attacker with
     # write access does this first.
     "diagnostic-setting-delete" = {

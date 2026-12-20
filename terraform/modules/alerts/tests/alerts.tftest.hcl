@@ -20,8 +20,8 @@ run "every_rule_pages_the_security_team" {
   command = plan
 
   assert {
-    condition     = length(azurerm_monitor_scheduled_query_rules_alert_v2.this) == 7
-    error_message = "Six detection rules: key delete, vault 403s, storage 403s, mass read, SQL failed logins, role changes, logging switched off."
+    condition     = length(azurerm_monitor_scheduled_query_rules_alert_v2.this) == 8
+    error_message = "Eight detection rules: key delete, vault 403s, storage 403s, mass read, SQL failed logins, role changes, backup protection removed, logging switched off."
   }
 
   assert {
@@ -77,5 +77,19 @@ run "losing_logs_is_sev1" {
   assert {
     condition     = azurerm_monitor_scheduled_query_rules_alert_v2.this["diagnostic-setting-delete"].severity == 1
     error_message = "A deleted diagnostic setting blinds detection and pages at sev 1."
+  }
+}
+
+run "backup_removal_pages_on_first_event" {
+  command = plan
+
+  assert {
+    condition     = azurerm_monitor_scheduled_query_rules_alert_v2.this["backup-protection-change"].criteria[0].threshold == 0
+    error_message = "One removed backup instance is enough to page."
+  }
+
+  assert {
+    condition     = strcontains(azurerm_monitor_scheduled_query_rules_alert_v2.this["backup-protection-change"].criteria[0].query, "BACKUPINSTANCES/DELETE")
+    error_message = "Stopping protection on a resource is covered."
   }
 }
