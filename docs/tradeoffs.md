@@ -128,7 +128,8 @@ conscious choice, not a silent gap.
 ### Backup vault immutability: Unlocked vs Locked
 
 Same logic as storage WORM above, with one difference: a locked vault also
-blocks lowering soft delete and stopping protection with data deletion. The
+blocks reducing retention in a backup policy and stopping protection with
+data deletion. The
 module rejects `Disabled` outright and starts `Unlocked`; lock it after the
 first restore drill has proven the retention periods are right.
 

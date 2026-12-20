@@ -14,6 +14,10 @@ The baseline follows four steps: **Classify, Encrypt, Restrict, Monitor**.
 | Restrict | No public endpoints, no shared keys or SAS keys, no database passwords: Entra ID and managed identities only |
 | Monitor | Key Vault, blob, SQL and pgaudit logs in Log Analytics; KQL alerts; Defender for Cloud; policy compliance |
 
+Under all four sits **Recover**: built-in versioning, soft delete and PITR for
+mistakes, plus a separate immutable backup vault for the day an attacker has
+owner rights on the data itself ([ADR 0007](docs/adr/0007-immutable-backup-vault.md)).
+
 ## What's inside
 
 ```
@@ -44,7 +48,7 @@ docs/
   pii.md             Classify, minimise, mask / hash / tokenise / encrypt, erasure and crypto-shredding
   data-flows.md      Step by step: a database query and a data lake read, with the control at each step
   runbooks/          GDPR erasure, suspected CMK compromise, storage mass-read alert, provider upgrade, restore from the backup vault
-  adr/               Decisions: CMK, Entra-only auth, Policy rollout, crypto-shredding, hub-owned private DNS, provider major upgrades
+  adr/               Decisions: CMK, Entra-only auth, Policy rollout, crypto-shredding, hub-owned private DNS, provider major upgrades, immutable backup vault
 ```
 
 ## Defence in depth: three layers
