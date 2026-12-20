@@ -24,6 +24,7 @@ enforced (policy) and where it is checked before merge (CI).
 | TDE with CMK for Azure SQL | `sql`: `azurerm_mssql_server_transparent_data_encryption` with `auto_rotation_enabled` | – | Checkov |
 | CMK for PostgreSQL | `postgres`: `customer_managed_key` (only possible at creation) | – | Checkov |
 | Double encryption for storage | `storage`: `infrastructure_encryption_enabled` | `storage-infrastructure-encryption` | Checkov |
+| CMK for backup copies | `backup`: `azurerm_data_protection_backup_vault_customer_managed_key`, own `backup-cmk` | `backup-vault-cmk` | Tests: `backup` |
 | HSM-backed keys with automatic rotation | `key-vault`: premium SKU, `RSA-HSM` 3072, `rotation_policy` | – | Checkov (skip with reason, see below) |
 
 ## Restrict
@@ -61,7 +62,9 @@ enforced (policy) and where it is checked before merge (CI).
 | Retention per lake zone (storage limitation) | `data-lake`: `delete_after_days` per zone, lifecycle management policy | Tests: `data-lake` |
 | Immutable storage (WORM) | `storage`: `immutability_days` | Starts `Unlocked`; lock after review |
 | PITR + zone-redundant HA for PostgreSQL | `postgres`: 35-day retention, `ZoneRedundant` HA | Geo backup is opt-in, see trade-offs |
-| No accidental destroy | `prevent_destroy` on vault, keys, storage, lake containers, PostgreSQL, Azure SQL, Event Hubs, Databricks | tflint `azurerm_resources_missing_prevent_destroy` |
+| Backups outside the resource they protect | `backup`: Backup vault with daily vaulted blob copies (90 days) and weekly PostgreSQL LTR (12 months) | ADR 0007; [restore runbook](runbooks/restore-from-backup-vault.md) |
+| Backups an owner cannot delete early | `backup`: immutability (`Unlocked`, then `Locked`), soft delete 14-180 days, geo-redundant with cross-region restore | Policies: `backup-vault-immutability`, `backup-vault-soft-delete`; tests: `backup` |
+| No accidental destroy | `prevent_destroy` on vault, keys, backup vault, storage, lake containers, PostgreSQL, Azure SQL, Event Hubs, Databricks | tflint `azurerm_resources_missing_prevent_destroy` |
 
 ## Monitor
 
@@ -72,7 +75,7 @@ enforced (policy) and where it is checked before merge (CI).
 | Azure SQL auditing + Defender alerts | `sql`: server auditing to Log Analytics, security alert policy |
 | pgaudit (write, ddl, role) + connections | `postgres`: server parameters + diagnostic setting |
 | Threat detection on data services | `defender`: Defender for Storage (malware scanning, sensitive data discovery), SQL, open-source databases, Key Vault, CSPM |
-| Alerts on the audit logs | `alerts`: key delete/purge, Key Vault and storage 403 spikes, mass blob reads by one identity, SQL failed logins, role assignment changes, deleted diagnostic settings |
+| Alerts on the audit logs | `alerts`: key delete/purge, Key Vault and storage 403 spikes, mass blob reads by one identity, SQL failed logins, role assignment changes, removed backup protection or changed vault settings, deleted diagnostic settings |
 | Control plane log in the same workspace | `alerts`: subscription activity log (Administrative, Security, Policy, Alert) exported to Log Analytics |
 | Compliance view | `policy`: initiative assignment (Audit first) |
 
