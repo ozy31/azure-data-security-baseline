@@ -1,0 +1,27 @@
+{
+  "displayName": "Backup vaults must have immutability enabled",
+  "description": "Without immutability, anyone with write access to the vault can delete recovery points before they expire, which is the first thing ransomware does. Unlocked or Locked both comply; lock after review.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.DataProtection/backupVaults" },
+        {
+          "anyOf": [
+            { "field": "Microsoft.DataProtection/backupVaults/securitySettings.immutabilitySettings.state", "exists": "false" },
+            { "field": "Microsoft.DataProtection/backupVaults/securitySettings.immutabilitySettings.state", "equals": "Disabled" }
+          ]
+        }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}
