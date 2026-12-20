@@ -1,0 +1,27 @@
+{
+  "displayName": "Backup vaults must keep soft delete on",
+  "description": "With soft delete off, deleting a backup instance removes its recovery points at once. On or AlwaysOn keeps them recoverable for the retention window.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": { "displayName": "Effect" },
+      "allowedValues": ["Audit", "Deny", "Disabled"],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        { "field": "type", "equals": "Microsoft.DataProtection/backupVaults" },
+        {
+          "anyOf": [
+            { "field": "Microsoft.DataProtection/backupVaults/securitySettings.softDeleteSettings.state", "exists": "false" },
+            { "field": "Microsoft.DataProtection/backupVaults/securitySettings.softDeleteSettings.state", "equals": "Off" }
+          ]
+        }
+      ]
+    },
+    "then": { "effect": "[parameters('effect')]" }
+  }
+}
