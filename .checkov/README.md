@@ -13,3 +13,18 @@ not dropped.
 
 Remove a custom check and its inline skip once the pinned Checkov version
 reads the new field.
+
+## Checks with no built-in equivalent
+
+Checkov has no built-in checks for Azure Backup vaults. These keep the pull
+request layer level with the policy initiative:
+
+| Custom check | Field it reads | Policy that enforces the same |
+|---|---|---|
+| CKV2_DSB_3 | `azurerm_data_protection_backup_vault.immutability` in `Unlocked`, `Locked` | `backup-vault-immutability` |
+| CKV2_DSB_4 | `azurerm_data_protection_backup_vault.soft_delete` in `On`, `AlwaysOn` | `backup-vault-soft-delete` |
+
+`"On"` is quoted in the YAML on purpose: unquoted, YAML 1.1 reads it as a
+boolean and the check would never match.
+
+These stay until Checkov ships equivalent built-in checks.

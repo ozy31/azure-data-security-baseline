@@ -1,0 +1,16 @@
+# Checkov 3.4.14 has no built-in check for Azure Backup vault soft delete.
+# With soft delete off, deleting a backup instance removes its recovery
+# points at once.
+metadata:
+  id: "CKV2_DSB_4"
+  name: "Backup vaults keep soft delete on (On or AlwaysOn)"
+  category: "BACKUP_AND_RECOVERY"
+definition:
+  cond_type: attribute
+  resource_types:
+    - azurerm_data_protection_backup_vault
+  attribute: soft_delete
+  operator: within
+  value:
+    - "On"
+    - AlwaysOn
