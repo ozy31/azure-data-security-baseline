@@ -1,0 +1,15 @@
+# Checkov 3.4.14 has no built-in check for Azure Backup vault immutability.
+# The module rejects Disabled; this catches vaults written outside it.
+metadata:
+  id: "CKV2_DSB_3"
+  name: "Backup vaults are immutable (Unlocked or Locked)"
+  category: "BACKUP_AND_RECOVERY"
+definition:
+  cond_type: attribute
+  resource_types:
+    - azurerm_data_protection_backup_vault
+  attribute: immutability
+  operator: within
+  value:
+    - Unlocked
+    - Locked
