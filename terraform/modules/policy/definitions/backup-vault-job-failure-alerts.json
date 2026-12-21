@@ -1,0 +1,44 @@
+{
+  "displayName": "Backup vaults must raise alerts for every failed job",
+  "description": "A backup that silently stops is found during the restore that needs it. Built-in Azure Monitor alerts for all job failures make a broken backup visible the day it breaks.",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": {
+        "displayName": "Effect"
+      },
+      "allowedValues": [
+        "Audit",
+        "Deny",
+        "Disabled"
+      ],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        {
+          "field": "type",
+          "equals": "Microsoft.DataProtection/backupVaults"
+        },
+        {
+          "anyOf": [
+            {
+              "field": "Microsoft.DataProtection/backupVaults/monitoringSettings.azureMonitorAlertSettings.alertsForAllJobFailures",
+              "exists": "false"
+            },
+            {
+              "field": "Microsoft.DataProtection/backupVaults/monitoringSettings.azureMonitorAlertSettings.alertsForAllJobFailures",
+              "notEquals": "Enabled"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "effect": "[parameters('effect')]"
+    }
+  }
+}
