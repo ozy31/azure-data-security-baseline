@@ -20,8 +20,8 @@ run "every_rule_pages_the_security_team" {
   command = plan
 
   assert {
-    condition     = length(azurerm_monitor_scheduled_query_rules_alert_v2.this) == 8
-    error_message = "Eight detection rules: key delete, vault 403s, storage 403s, mass read, SQL failed logins, role changes, backup protection removed, logging switched off."
+    condition     = length(azurerm_monitor_scheduled_query_rules_alert_v2.this) == 9
+    error_message = "Nine detection rules: key delete, vault 403s, storage 403s, mass read, SQL failed logins, role changes, backup protection removed, backup job failures, logging switched off."
   }
 
   assert {
@@ -91,5 +91,14 @@ run "backup_removal_pages_on_first_event" {
   assert {
     condition     = strcontains(azurerm_monitor_scheduled_query_rules_alert_v2.this["backup-protection-change"].criteria[0].query, "BACKUPINSTANCES/DELETE")
     error_message = "Stopping protection on a resource is covered."
+  }
+}
+
+run "failed_backup_jobs_are_visible" {
+  command = plan
+
+  assert {
+    condition     = strcontains(azurerm_monitor_scheduled_query_rules_alert_v2.this["backup-job-failures"].criteria[0].query, "JobStatus == \"Failed\"")
+    error_message = "Failed backup jobs reach on-call through the central workspace."
   }
 }

@@ -31,7 +31,7 @@ terraform/
     event-hubs/  Kafka endpoint: no SAS keys (OAUTHBEARER), topic-level RBAC, CMK, private endpoint
     databricks/  VNet injection, no public IP, private UI/API, Access Connector for Unity Catalog
     defender/    Defender for Cloud plans for storage, SQL, PostgreSQL, Key Vault, CSPM
-    alerts/      activity log export + KQL rules (key deletion, 403 spikes, mass reads, failed logins, role changes, backup protection removed, logging switched off)
+    alerts/      activity log export + KQL rules (key deletion, 403 spikes, mass reads, failed logins, role changes, backup protection removed, failed backup jobs, logging switched off)
     private-dns/ privatelink zones per data service, linked to every VNet
     customer-keys/ one key per customer, for GDPR erasure by crypto-shredding
     purview/     Purview account: private, read-only scanner identity, PII classification + lineage

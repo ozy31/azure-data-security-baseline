@@ -127,6 +127,18 @@ locals {
       KQL
     }
 
+    # The vault raises its own alert per failed job; this one catches a
+    # pattern across vaults in the central workspace, where on-call looks.
+    "backup-job-failures" = {
+      description = "Backup jobs failed: recovery points are not being created."
+      severity    = 2
+      threshold   = 0
+      query       = <<-KQL
+        AddonAzureBackupJobs
+        | where JobOperation == "Backup" and JobStatus == "Failed"
+      KQL
+    }
+
     # Deleting a diagnostic setting blinds every rule above. An attacker with
     # write access does this first.
     "diagnostic-setting-delete" = {
