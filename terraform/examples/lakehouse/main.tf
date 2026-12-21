@@ -94,7 +94,7 @@ module "key_vault" {
   private_dns_zone_id        = module.private_dns.zone_ids["vault"]
   log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
   deployer_object_id         = data.azurerm_client_config.current.object_id
-  key_names                  = ["lake-cmk", "eventhubs-cmk", "sql-cmk"]
+  key_names                  = ["lake-cmk", "eventhubs-cmk", "sql-cmk", "backup-cmk"]
 }
 
 module "lake_storage" {
@@ -131,6 +131,28 @@ module "data_lake" {
     consumption = {
       classification   = "internal"
       reader_group_ids = [var.analyst_group_object_id]
+    }
+  }
+}
+
+# Lake zones go to the immutable vault. raw is left out on purpose: it is
+# deleted after 7 days by design (storage limitation), and a 30-day copy
+# would quietly undo that. Curated is rebuilt from raw only within that
+# window, so curated and consumption are what need a copy.
+module "backup" {
+  source = "../../modules/backup"
+
+  name                       = "bv-${var.prefix}-lake"
+  location                   = var.location
+  resource_group_name        = azurerm_resource_group.this.name
+  key_vault_id               = module.key_vault.id
+  cmk_versionless_key_id     = module.key_vault.versionless_key_ids["backup-cmk"]
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
+
+  data_lake_backups = {
+    lake = {
+      storage_account_id = module.lake_storage.id
+      container_names    = [for z in keys(module.data_lake.container_ids) : z if z != "raw"]
     }
   }
 }
