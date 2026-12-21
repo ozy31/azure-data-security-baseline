@@ -80,6 +80,21 @@ variable "blob_vault_retention" {
   default     = "P90D"
 }
 
+variable "data_lake_backups" {
+  description = "ADLS Gen2 accounts (hierarchical namespace) to back up, keyed by a short name, with the zone containers to copy."
+  type = map(object({
+    storage_account_id = string
+    container_names    = list(string)
+  }))
+  default = {}
+}
+
+variable "data_lake_vault_retention" {
+  description = "How long daily lake copies stay in the vault, ISO 8601."
+  type        = string
+  default     = "P30D"
+}
+
 variable "postgres_backups" {
   description = "PostgreSQL Flexible Servers for long-term retention, keyed by a short name."
   type = map(object({

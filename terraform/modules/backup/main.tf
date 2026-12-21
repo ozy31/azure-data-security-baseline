@@ -116,6 +116,39 @@ resource "azurerm_data_protection_backup_instance_blob_storage" "this" {
   depends_on = [azurerm_role_assignment.blob_backup]
 }
 
+# ADLS Gen2: blob operational backup does not support hierarchical
+# namespace, so lake accounts use the dedicated data lake vaulted backup.
+resource "azurerm_data_protection_backup_policy_data_lake_storage" "this" {
+  count = length(var.data_lake_backups) > 0 ? 1 : 0
+
+  name                            = "${var.name}-lake"
+  data_protection_backup_vault_id = azurerm_data_protection_backup_vault.this.id
+  backup_schedule                 = ["R/2026-01-01T03:00:00+00:00/P1D"]
+  default_retention_duration      = var.data_lake_vault_retention
+  time_zone                       = "UTC"
+}
+
+resource "azurerm_role_assignment" "data_lake_backup" {
+  for_each = var.data_lake_backups
+
+  scope                = each.value.storage_account_id
+  role_definition_name = "Storage Account Backup Contributor"
+  principal_id         = azurerm_data_protection_backup_vault.this.identity[0].principal_id
+}
+
+resource "azurerm_data_protection_backup_instance_data_lake_storage" "this" {
+  for_each = var.data_lake_backups
+
+  name                               = "${var.name}-${each.key}"
+  location                           = var.location
+  data_protection_backup_vault_id    = azurerm_data_protection_backup_vault.this.id
+  storage_account_id                 = each.value.storage_account_id
+  storage_container_names            = each.value.container_names
+  backup_policy_data_lake_storage_id = azurerm_data_protection_backup_policy_data_lake_storage.this[0].id
+
+  depends_on = [azurerm_role_assignment.data_lake_backup]
+}
+
 # PostgreSQL: the server keeps 35 days of PITR, but it goes with the server.
 # Weekly long-term copies go to the vault.
 resource "azurerm_data_protection_backup_policy_postgresql_flexible_server" "this" {
