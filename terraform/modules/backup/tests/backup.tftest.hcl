@@ -140,3 +140,25 @@ run "no_policies_without_protected_resources" {
     error_message = "Policies are only created when something uses them."
   }
 }
+
+run "no_resource_guard_by_default" {
+  command = plan
+
+  assert {
+    condition     = length(azurerm_data_protection_backup_vault_resource_guard_association.this) == 0
+    error_message = "Labs run without a second subscription; the guard is opt-in."
+  }
+}
+
+run "resource_guard_is_associated_when_given" {
+  command = plan
+
+  variables {
+    resource_guard_id = "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg-security/providers/Microsoft.DataProtection/resourceGuards/rg-backup"
+  }
+
+  assert {
+    condition     = azurerm_data_protection_backup_vault_resource_guard_association.this[0].data_protection_resource_guard_id == var.resource_guard_id
+    error_message = "The vault is protected by the guard from the security subscription."
+  }
+}
