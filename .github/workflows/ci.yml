@@ -87,6 +87,7 @@ jobs:
       - run: ./hack/check-matrix.sh
       - run: ./hack/check-docs.sh
       - run: ./hack/check-provider-pins.sh
+      - run: ./hack/check-backup-coverage.sh
 
   policy-json:
     name: policy definitions are valid JSON
