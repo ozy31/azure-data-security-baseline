@@ -16,7 +16,8 @@ The baseline follows four steps: **Classify, Encrypt, Restrict, Monitor**.
 
 Under all four sits **Recover**: built-in versioning, soft delete and PITR for
 mistakes, plus a separate immutable backup vault for the day an attacker has
-owner rights on the data itself ([ADR 0007](docs/adr/0007-immutable-backup-vault.md)).
+owner rights on the data itself ([ADR 0007](docs/adr/0007-immutable-backup-vault.md)),
+guarded so that weakening it takes two people ([ADR 0008](docs/adr/0008-multi-user-authorization-for-backups.md)).
 
 ## What's inside
 
@@ -35,7 +36,7 @@ terraform/
     private-dns/ privatelink zones per data service, linked to every VNet
     customer-keys/ one key per customer, for GDPR erasure by crypto-shredding
     purview/     Purview account: private, read-only scanner identity, PII classification + lineage
-    backup/      immutable backup vault (soft delete, geo-redundant, CMK): blob and PostgreSQL copies an owner cannot delete early
+    backup/      immutable backup vault (soft delete, geo-redundant, CMK, optional Resource Guard): blob, ADLS Gen2 and PostgreSQL copies an owner cannot delete early
     policy/      29 custom policy definitions + initiative, assigned with Audit first
   examples/
     complete/    Key Vault, storage, PostgreSQL and policy in one spoke, with private DNS and NSGs
@@ -48,7 +49,7 @@ docs/
   pii.md             Classify, minimise, mask / hash / tokenise / encrypt, erasure and crypto-shredding
   data-flows.md      Step by step: a database query and a data lake read, with the control at each step
   runbooks/          GDPR erasure, suspected CMK compromise, storage mass-read alert, provider upgrade, restore from the backup vault, locking a backup vault
-  adr/               Decisions: CMK, Entra-only auth, Policy rollout, crypto-shredding, hub-owned private DNS, provider major upgrades, immutable backup vault
+  adr/               Decisions: CMK, Entra-only auth, Policy rollout, crypto-shredding, hub-owned private DNS, provider major upgrades, immutable backup vault, two-person approval for backups
 ```
 
 ## Defence in depth: three layers
@@ -70,8 +71,9 @@ outside them. Checkov catches the same problems earlier, in the pull request.
 | Module tests (mocked provider, no Azure access) | `terraform test` in every module | CI, `make test` |
 | Every module is in CI | `hack/check-matrix.sh` | CI, `make coverage` |
 | One azurerm constraint in every directory | `hack/check-provider-pins.sh` | CI, `make coverage` |
+| Every example data store has a vaulted backup | `hack/check-backup-coverage.sh` | CI, `make coverage` |
 | Lint, including the azurerm ruleset | tflint | CI, `make lint` |
-| IaC security scan | Checkov, plus custom checks in `.checkov/` for azurerm 5 field names | CI, `make scan` |
+| IaC security scan | Checkov, plus custom checks in `.checkov/` for azurerm 5 field names and Backup vaults (no built-in checks) | CI, `make scan` |
 | Policy definitions | jq schema check in CI; `make aliases` checks aliases against Azure (needs `az login`) | |
 | Secrets | gitleaks | CI |
 | Same checks before each commit | pre-commit (`.pre-commit-config.yaml`) | local |
