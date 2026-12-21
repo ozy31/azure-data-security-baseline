@@ -43,6 +43,12 @@ variable "soft_delete_days" {
   }
 }
 
+variable "resource_guard_id" {
+  description = "Resource Guard in a separate subscription owned by the security team. When set, critical operations (disable soft delete, reduce retention, stop protection with data deletion) need a second person's approval. Null only for labs."
+  type        = string
+  default     = null
+}
+
 variable "key_vault_id" {
   description = "Vault that holds the backup CMK. The vault identity gets Crypto Service Encryption User on it."
   type        = string

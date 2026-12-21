@@ -12,6 +12,8 @@
 #              key, so rotation is automatic), not only the platform key
 #   Recover  - immutable vault (Unlocked, then Locked), soft delete that
 #              cannot be skipped, geo-redundant copies by default
+#   Approve  - optional Resource Guard: critical operations need a second
+#              person from another subscription (multi-user authorization)
 #   Monitor  - backup jobs, policies and protected items to Log Analytics
 
 resource "azurerm_data_protection_backup_vault" "this" {
@@ -41,6 +43,16 @@ resource "azurerm_data_protection_backup_vault" "this" {
   lifecycle {
     prevent_destroy = true
   }
+}
+
+# Multi-user authorization: the guard lives in a subscription the backup
+# admins do not control, so a single compromised admin cannot weaken the
+# vault on their own (docs/adr/0008-multi-user-authorization-for-backups.md).
+resource "azurerm_data_protection_backup_vault_resource_guard_association" "this" {
+  count = var.resource_guard_id == null ? 0 : 1
+
+  data_protection_backup_vault_id   = azurerm_data_protection_backup_vault.this.id
+  data_protection_resource_guard_id = var.resource_guard_id
 }
 
 # Least privilege: the vault identity can only wrap/unwrap with keys in this
