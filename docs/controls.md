@@ -63,7 +63,10 @@ enforced (policy) and where it is checked before merge (CI).
 | Immutable storage (WORM) | `storage`: `immutability_days` | Starts `Unlocked`; lock after review |
 | PITR + zone-redundant HA for PostgreSQL | `postgres`: 35-day retention, `ZoneRedundant` HA | Geo backup is opt-in, see trade-offs |
 | Backups outside the resource they protect | `backup`: Backup vault with daily vaulted blob copies (90 days) and weekly PostgreSQL LTR (12 months) | ADR 0007; [restore runbook](runbooks/restore-from-backup-vault.md) |
-| Backups an owner cannot delete early | `backup`: immutability (`Unlocked`, then `Locked`), soft delete 14-180 days, geo-redundant with cross-region restore | Policies: `backup-vault-immutability`, `backup-vault-soft-delete`; tests: `backup` |
+| Backups an owner cannot delete early | `backup`: immutability (`Unlocked`, then `Locked` via [runbook](runbooks/lock-backup-vault.md)), soft delete 14-180 days, geo-redundant with cross-region restore | Policies: `backup-vault-immutability`, `backup-vault-soft-delete`; Checkov: CKV2_DSB_3, CKV2_DSB_4; tests: `backup` |
+| Lake zones vaulted, except raw | `backup`: `data_lake_backups`, daily, 30 days; `raw` left out so its 7-day deletion holds | Example: `lakehouse` |
+| Two people for critical backup operations | `backup`: `resource_guard_id` (Resource Guard in a security-owned subscription, PIM approval) | Policy `backup-vault-resource-guard`; ADR 0008 |
+| Every example data store has a vaulted copy | `hack/check-backup-coverage.sh` | CI coverage job |
 | No accidental destroy | `prevent_destroy` on vault, keys, backup vault, storage, lake containers, PostgreSQL, Azure SQL, Event Hubs, Databricks | tflint `azurerm_resources_missing_prevent_destroy` |
 
 ## Monitor
@@ -75,7 +78,7 @@ enforced (policy) and where it is checked before merge (CI).
 | Azure SQL auditing + Defender alerts | `sql`: server auditing to Log Analytics, security alert policy |
 | pgaudit (write, ddl, role) + connections | `postgres`: server parameters + diagnostic setting |
 | Threat detection on data services | `defender`: Defender for Storage (malware scanning, sensitive data discovery), SQL, open-source databases, Key Vault, CSPM |
-| Alerts on the audit logs | `alerts`: key delete/purge, Key Vault and storage 403 spikes, mass blob reads by one identity, SQL failed logins, role assignment changes, removed backup protection or changed vault settings, deleted diagnostic settings |
+| Alerts on the audit logs | `alerts`: key delete/purge, Key Vault and storage 403 spikes, mass blob reads by one identity, SQL failed logins, role assignment changes, removed backup protection or changed vault settings, failed backup jobs (plus per-vault job failure alerts, policy `backup-vault-job-failure-alerts`), deleted diagnostic settings |
 | Control plane log in the same workspace | `alerts`: subscription activity log (Administrative, Security, Policy, Alert) exported to Log Analytics |
 | Compliance view | `policy`: initiative assignment (Audit first) |
 

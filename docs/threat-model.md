@@ -15,7 +15,7 @@ Trust boundaries: app <-> data service, data service <-> Key Vault, operators <-
 | Threat | Example | Control in this baseline |
 |---|---|---|
 | **S**poofing | Stolen storage account key or DB password used from outside | No keys or passwords exist: Entra ID only, managed identities, shared keys disabled |
-| **T**ampering | Backup or blob modified or encrypted by ransomware | Versioning, soft delete, immutability (WORM), purge protection; copies in a separate immutable, soft-deleted backup vault that an owner of the data resource cannot remove early (ADR 0007), with an alert when protection is removed |
+| **T**ampering | Backup or blob modified or encrypted by ransomware | Versioning, soft delete, immutability (WORM), purge protection; copies in a separate immutable, soft-deleted backup vault that an owner of the data resource cannot remove early (ADR 0007), with an alert when protection is removed; weakening the vault needs a second person through a Resource Guard (ADR 0008) |
 | **R**epudiation | "Nobody touched that table" | pgaudit (write, ddl, role), blob and Key Vault audit logs and the subscription activity log in Log Analytics; alert when a diagnostic setting is deleted |
 | **I**nformation disclosure | Data read over the internet or from a stolen disk | No public endpoints, TLS 1.2+, CMK at rest, double encryption |
 | **D**enial of service | Key deleted or vault unreachable, so data cannot be decrypted | Purge protection, `prevent_destroy`, one key per service, zone-redundant HA |

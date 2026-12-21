@@ -133,6 +133,21 @@ data deletion. The
 module rejects `Disabled` outright and starts `Unlocked`; lock it after the
 first restore drill has proven the retention periods are right.
 
+### Resource Guard: one subscription or two
+
+A guard in the same subscription as the vault is better than nothing, but
+the subscription owner can remove both. The value comes from putting it in a
+subscription the backup admins have no role on. That costs a second
+subscription and a PIM approval flow, so it is optional in the module and
+reported by policy, not required by a variable validation.
+
+### Backing up a zone that is deleted by design
+
+`raw` is deleted after 7 days to meet storage limitation. A 30-day vaulted
+copy would keep it four times longer than the policy says. The lakehouse
+example leaves `raw` out of the vault; if `curated` is lost, it is rebuilt
+from `raw` while `raw` still exists, and from the vaulted `curated` after.
+
 ## Enforcement
 
 ### Azure Policy Deny vs Audit vs DeployIfNotExists
