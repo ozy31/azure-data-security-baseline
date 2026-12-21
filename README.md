@@ -36,7 +36,7 @@ terraform/
     customer-keys/ one key per customer, for GDPR erasure by crypto-shredding
     purview/     Purview account: private, read-only scanner identity, PII classification + lineage
     backup/      immutable backup vault (soft delete, geo-redundant, CMK): blob and PostgreSQL copies an owner cannot delete early
-    policy/      27 custom policy definitions + initiative, assigned with Audit first
+    policy/      28 custom policy definitions + initiative, assigned with Audit first
   examples/
     complete/    Key Vault, storage, PostgreSQL and policy in one spoke, with private DNS and NSGs
     lakehouse/   Event Hubs -> ADLS Gen2 zones -> Databricks -> Azure SQL, all private

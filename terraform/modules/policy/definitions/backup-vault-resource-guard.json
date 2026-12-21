@@ -1,0 +1,44 @@
+{
+  "displayName": "Backup vaults must be protected by a Resource Guard",
+  "description": "Without a Resource Guard, one backup admin can disable soft delete, reduce retention or delete backup data. With a guard in a security-owned subscription, those operations need a second person (ADR 0008).",
+  "mode": "Indexed",
+  "parameters": {
+    "effect": {
+      "type": "String",
+      "metadata": {
+        "displayName": "Effect"
+      },
+      "allowedValues": [
+        "Audit",
+        "Deny",
+        "Disabled"
+      ],
+      "defaultValue": "Audit"
+    }
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        {
+          "field": "type",
+          "equals": "Microsoft.DataProtection/backupVaults"
+        },
+        {
+          "anyOf": [
+            {
+              "field": "Microsoft.DataProtection/backupVaults/isVaultProtectedByResourceGuard",
+              "exists": "false"
+            },
+            {
+              "field": "Microsoft.DataProtection/backupVaults/isVaultProtectedByResourceGuard",
+              "equals": "false"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "effect": "[parameters('effect')]"
+    }
+  }
+}
