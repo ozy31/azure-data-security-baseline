@@ -15,6 +15,12 @@ variables {
       container_names    = ["raw", "curated"]
     }
   }
+  data_lake_backups = {
+    lake = {
+      storage_account_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo/providers/Microsoft.Storage/storageAccounts/stdemolake"
+      container_names    = ["raw", "curated", "consumption"]
+    }
+  }
   postgres_backups = {
     app = {
       server_id         = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-demo"
@@ -131,12 +137,13 @@ run "no_policies_without_protected_resources" {
   command = plan
 
   variables {
-    blob_backups     = {}
-    postgres_backups = {}
+    blob_backups      = {}
+    data_lake_backups = {}
+    postgres_backups  = {}
   }
 
   assert {
-    condition     = length(azurerm_data_protection_backup_policy_blob_storage.this) == 0 && length(azurerm_data_protection_backup_policy_postgresql_flexible_server.this) == 0
+    condition     = length(azurerm_data_protection_backup_policy_blob_storage.this) == 0 && length(azurerm_data_protection_backup_policy_data_lake_storage.this) == 0 && length(azurerm_data_protection_backup_policy_postgresql_flexible_server.this) == 0
     error_message = "Policies are only created when something uses them."
   }
 }
@@ -160,5 +167,24 @@ run "resource_guard_is_associated_when_given" {
   assert {
     condition     = azurerm_data_protection_backup_vault_resource_guard_association.this[0].data_protection_resource_guard_id == var.resource_guard_id
     error_message = "The vault is protected by the guard from the security subscription."
+  }
+}
+
+run "lake_zones_are_vaulted_daily" {
+  command = plan
+
+  assert {
+    condition     = azurerm_data_protection_backup_instance_data_lake_storage.this["lake"].storage_container_names == toset(["raw", "curated", "consumption"])
+    error_message = "Every listed lake zone is copied to the vault."
+  }
+
+  assert {
+    condition     = azurerm_data_protection_backup_policy_data_lake_storage.this[0].default_retention_duration == "P30D"
+    error_message = "Lake copies are kept 30 days by default."
+  }
+
+  assert {
+    condition     = azurerm_role_assignment.data_lake_backup["lake"].role_definition_name == "Storage Account Backup Contributor"
+    error_message = "The vault reads the lake with the backup role only."
   }
 }
